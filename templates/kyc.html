@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Verification · FundedEdge{% endblock %}
+{% block content %}
+<section class="auth">
+  <form class="card form" method="post" enctype="multipart/form-data">
+    <h2>Identity verification</h2>
+    {% if submission %}
+      <span class="badge {{ 'passed' if submission.status == 'verified' else ('failed' if submission.status in ('rejected','duplicate') else 'in_progress') }}">{{ submission.status|upper }}</span>
+      {% if submission.note %}<p class="muted small">{{ submission.note }}</p>{% endif %}
+    {% endif %}
+    <p class="muted small">Reviewed manually by our team, usually within one business day. One account per person.</p>
+    <label>Full legal name<input name="legal_name" required value="{{ submission.legal_name if submission else '' }}"></label>
+    <label>Country<input name="country" required value="{{ submission.country if submission else '' }}"></label>
+    <label>Date of birth<input name="dob" type="date" value="{{ submission.dob if submission else '' }}"></label>
+    <label>Document type
+      <select name="id_type">
+        {% for t in ['passport','national_id','driving_licence'] %}
+        <option value="{{ t }}" {% if submission and submission.id_type == t %}selected{% endif %}>{{ t|replace('_',' ') }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Document number<input name="id_number" required value="{{ submission.id_number if submission else '' }}"></label>
+    <label>Address<input name="address" value="{{ submission.address if submission else '' }}"></label>
+    <label>Document photo (pdf, png, jpg)<input name="doc" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+    <label>Selfie holding the document<input name="selfie" type="file" accept=".png,.jpg,.jpeg,.webp"></label>
+    <button class="btn full" type="submit">Submit for review</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Deposit · FundedEdge{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="card form">
+    <h2>Send ${{ order.amount_usd }} in {{ asset.label or order.asset }}</h2>
+    <span class="badge {{ 'passed' if order.status == 'confirmed' else ('failed' if order.status in ('cancelled','expired') else 'in_progress') }}">{{ order.status|upper }}</span>
+
+    {% if order.status == 'confirmed' %}
+      <p>Payment confirmed. Your {{ order.plan.name }} account is live.</p>
+      <a class="btn full" href="{{ url_for('dashboard') }}">Open dashboard</a>
+    {% else %}
+      <div class="pay-box">
+        <span class="muted small">Deposit address</span>
+        <code id="addr">{{ order.address }}</code>
+        <button class="btn tiny ghost" type="button" onclick="navigator.clipboard.writeText(document.getElementById('addr').textContent)">Copy</button>
+      </div>
+      <div class="pay-box">
+        <span class="muted small">Reference (include it, or send the exact amount)</span>
+        <code id="ref">{{ order.reference }}</code>
+        <button class="btn tiny ghost" type="button" onclick="navigator.clipboard.writeText(document.getElementById('ref').textContent)">Copy</button>
+      </div>
+      <p class="muted small">Send exactly ${{ order.amount_usd }} worth of {{ asset.label or order.asset }}. {% if expired %}This order has expired, ask ops to reissue it.{% else %}Order expires in <span id="countdown"></span>.{% endif %}</p>
+
+      <form method="post" action="{{ url_for('submit_tx', order_id=order.id) }}" class="form compact">
+        <label>Transaction hash (optional)<input name="tx_hash" value="{{ order.tx_hash }}" placeholder="0x… or TRON txid"></label>
+        <button class="btn full" type="submit">I have sent the payment</button>
+      </form>
+      <p class="muted small">Accounts are provisioned manually after the deposit confirms on chain. Never send to an address you did not get from this page.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const el = document.getElementById('countdown');
+if (el) {
+  const end = new Date("{{ order.expires_at.isoformat() }}Z").getTime();
+  const tick = () => {
+    const left = end - Date.now();
+    if (left <= 0) { el.textContent = 'expired'; return; }
+    const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+    el.textContent = `${m}m ${s}s`;
+    requestAnimationFrame(() => setTimeout(tick, 1000));
+  };
+  tick();
+}
+</script>
+{% endblock %}

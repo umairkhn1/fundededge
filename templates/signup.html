@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Create account · FundedEdge{% endblock %}
+{% block content %}
+<section class="auth">
+  <form class="card form" method="post">
+    <h2>Create your account</h2>
+    <label>Full name<input type="text" name="full_name" autocomplete="name"></label>
+    <label>Email<input type="email" name="email" required autocomplete="email"></label>
+    <label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn full" type="submit">Continue</button>
+    <p class="muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+  </form>
+</section>
+{% endblock %}

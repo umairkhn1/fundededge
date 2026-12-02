@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · FundedEdge{% endblock %}
+{% block content %}
+<section class="dash">
+  <div class="dash-head">
+    <div>
+      <h1>Trader dashboard</h1>
+      <p class="muted">Hi {{ current_user().full_name or current_user().email }}</p>
+    </div>
+    {% if accounts %}
+    <form method="get" class="inline">
+      <select name="account" onchange="this.form.submit()">
+        {% for a in accounts %}
+        <option value="{{ a.id }}" {% if account and a.id == account.id %}selected{% endif %}>
+          {{ a.login }} · ${{ "{:,}".format(a.size) }} · {{ a.status|replace('_',' ') }}
+        </option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if not account %}
+    <div class="card empty">
+      <h3>No evaluation yet</h3>
+      <p>Pick an account size to get started.</p>
+      <a class="btn" href="{{ url_for('landing') }}#pricing">See accounts</a>
+    </div>
+  {% else %}
+
+  <div class="status-row">
+    <span class="badge {{ state.status }}">{{ state.status|replace('_',' ')|upper }}</span>
+    <span class="muted">Login {{ account.login }}</span>
+    <a class="badge {{ 'passed' if kyc and kyc.status == 'verified' else 'in_progress' }}" href="{{ url_for('kyc') }}">
+      KYC {{ kyc.status if kyc else 'not started' }}
+    </a>
+  </div>
+
+  <div class="grid four metrics">
+    <div class="card metric"><span>Balance</span><strong>${{ "{:,.2f}".format(state.balance) }}</strong></div>
+    <div class="card metric"><span>Total P&L</span><strong class="{{ 'up' if state.total_pnl >= 0 else 'down' }}">${{ "{:,.2f}".format(state.total_pnl) }}</strong></div>
+    <div class="card metric"><span>Target remaining</span><strong>${{ "{:,.2f}".format(state.target_remaining) }}</strong></div>
+    <div class="card metric"><span>Trading days</span><strong>{{ state.trading_days }} / {{ state.min_trading_days }}</strong></div>
+  </div>
+
+  <div class="card chart">
+    <div class="chart-head">
+      <h3>Equity curve</h3>
+      <span class="muted small">start ${{ "{:,.0f}".format(state.initial_balance) }}</span>
+    </div>
+    <svg viewBox="0 0 520 90" preserveAspectRatio="none" class="spark">
+      <polyline points="{{ state.sparkline }}" fill="none" stroke="#d8b45a" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="grid three">
+    <div class="card rule">
+      <div class="rule-head"><span>Profit target</span><strong>{{ (state.target_progress * 100)|round(1) }}%</strong></div>
+      <div class="bar"><i style="width: {{ (state.target_progress * 100)|round(1) }}%"></i></div>
+      <p class="muted small">${{ "{:,.2f}".format(state.total_pnl) }} of ${{ "{:,.2f}".format(state.target) }}</p>
+    </div>
+    <div class="card rule">
+      <div class="rule-head"><span>Daily loss used</span><strong>{{ (state.daily_progress * 100)|round(1) }}%</strong></div>
+      <div class="bar danger"><i style="width: {{ (state.daily_progress * 100)|round(1) }}%"></i></div>
+      <p class="muted small">${{ "{:,.2f}".format(state.daily_used) }} of ${{ "{:,.2f}".format(state.daily_limit) }}</p>
+    </div>
+    <div class="card rule">
+      <div class="rule-head"><span>Max loss used</span><strong>{{ (state.max_progress * 100)|round(1) }}%</strong></div>
+      <div class="bar danger"><i style="width: {{ (state.max_progress * 100)|round(1) }}%"></i></div>
+      <p class="muted small">${{ "{:,.2f}".format(state.max_used) }} of ${{ "{:,.2f}".format(state.max_limit) }}</p>
+    </div>
+  </div>
+
+  {% if state.violations %}
+  <div class="card alert">
+    <h3>Rule breach</h3>
+    <ul>{% for v in state.violations %}<li>{{ v }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <div class="grid two">
+    <div class="card">
+      <h3>Log a trade</h3>
+      <p class="muted small">Demo feed. Swap this form for the platform API or a webhook.</p>
+      <form method="post" action="{{ url_for('add_trade', account_id=account.id) }}" class="form compact">
+        <label>Symbol<input name="symbol" value="EURUSD" required></label>
+        <label>Side
+          <select name="side"><option value="buy">Buy</option><option value="sell">Sell</option></select>
+        </label>
+        <label>Lots<input name="lots" type="number" step="0.01" value="0.20" required></label>
+        <label>P&L ($)<input name="pnl" type="number" step="0.01" placeholder="-120.00" required></label>
+        <label>Date<input name="day" type="date" value="{{ now }}" required></label>
+        <button class="btn full" type="submit">Add trade</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Payout</h3>
+      {% if state.status == 'passed' and state.consistency_ok %}
+        <p class="muted small">You passed. Split is {{ account.plan.profit_split_pct }}% of ${{ "{:,.2f}".format(state.total_pnl) }}.</p>
+        <form method="post" action="{{ url_for('request_payout', account_id=account.id) }}" class="form compact">
+          <label>Method
+            <select name="method"><option value="crypto">Crypto</option><option value="wise">Wise</option><option value="bank">Bank transfer</option></select>
+          </label>
+          <button class="btn full" type="submit">Request payout</button>
+        </form>
+      {% else %}
+        <p class="muted small">Payout unlocks when you pass the evaluation and meet the consistency rule.</p>
+      {% endif %}
+      {% if account.payouts %}
+        <ul class="payout-list">
+          {% for p in account.payouts %}
+          <li>${{ "{:,.2f}".format(p.amount) }} · {{ p.method }} · {{ p.status }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Trade history</h3>
+    {% if trades %}
+    <table>
+      <thead><tr><th>Date</th><th>Symbol</th><th>Side</th><th>Lots</th><th>P&L</th></tr></thead>
+      <tbody>
+      {% for t in trades %}
+        <tr><td>{{ t.day }}</td><td>{{ t.symbol }}</td><td>{{ t.side }}</td><td>{{ t.lots }}</td>
+        <td class="{{ 'up' if t.pnl >= 0 else 'down' }}">${{ "{:,.2f}".format(t.pnl) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="muted">No trades logged yet.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

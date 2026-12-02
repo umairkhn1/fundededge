@@ -1,0 +1,58 @@
+from datetime import date, timedelta
+from types import SimpleNamespace
+
+from engine import Rules, compute_state
+
+D0 = date(2026, 11, 1)
+
+
+def t(day_offset, pnl):
+    return SimpleNamespace(day=D0 + timedelta(days=day_offset), pnl=pnl)
+
+
+def test_passes_at_target_with_enough_days():
+    trades = [t(0, 900), t(1, 600), t(2, 400), t(3, 700)]
+    s = compute_state(10_000, trades)
+    assert s["total_pnl"] == 2600
+    assert s["status"] == "passed"
+    assert s["target"] == 1000
+
+
+def test_not_passed_without_min_trading_days():
+    trades = [t(0, 1200)]
+    s = compute_state(10_000, trades)
+    assert s["status"] == "in_progress"
+    assert s["trading_days"] == 1
+
+
+def test_daily_loss_breach_fails():
+    trades = [t(0, 400), t(1, -520)]
+    s = compute_state(10_000, trades)
+    assert s["status"] == "failed"
+    assert any("Daily loss" in v for v in s["violations"])
+
+
+def test_daily_loss_at_limit_is_allowed():
+    trades = [t(0, -500), t(1, 200)]
+    s = compute_state(10_000, trades)
+    assert s["status"] != "failed"
+
+
+def test_total_loss_breach_fails():
+    trades = [t(0, -480), t(1, -480), t(2, -100)]
+    s = compute_state(10_000, trades)
+    assert s["status"] == "failed"
+    assert s["max_used"] >= 1000
+
+
+def test_consistency_rule_flags_single_day_profit():
+    trades = [t(0, 950), t(1, 30), t(2, 30), t(3, 30)]
+    s = compute_state(10_000, trades, Rules(min_trading_days=4))
+    assert s["status"] == "passed"
+    assert s["consistency_ok"] is False
+
+
+def test_progress_is_capped_at_one():
+    trades = [t(0, 4000), t(1, 100), t(2, 100), t(3, 100)]
+    s = compute_state(10_000, trades)
+    assert s["target_progress"] == 1.0

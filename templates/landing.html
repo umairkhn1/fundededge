@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}FundedEdge · Trade our capital{% endblock %}
+{% block content %}
+<section class="hero">
+  <canvas id="hero3d"></canvas>
+  <div class="hero-inner">
+    <p class="eyebrow">Evaluation to funded account</p>
+    <h1>Prove your edge.<br><span class="gold">Trade our capital.</span></h1>
+    <p class="lede">Pass a one-step evaluation, keep up to 90% of the profit, and scale to a $100,000 simulated account. Clear rules, fast payouts, no time limit.</p>
+    <div class="hero-cta">
+      <a class="btn" href="{{ url_for('signup') }}">Start evaluation</a>
+      <a class="btn ghost" href="#how">See the rules</a>
+    </div>
+    <dl class="hero-stats">
+      <div><dt>Profit split</dt><dd>up to 90%</dd></div>
+      <div><dt>Evaluation</dt><dd>1 step</dd></div>
+      <div><dt>Time limit</dt><dd>none</dd></div>
+      <div><dt>Payout cycle</dt><dd>14 days</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="how" class="section">
+  <h2>Three steps to a funded account</h2>
+  <div class="grid three">
+    <article class="card"><span class="num">01</span><h3>Choose your size</h3><p>Pick an account from $10k to $100k. Pay the one-time evaluation fee, no subscription.</p></article>
+    <article class="card"><span class="num">02</span><h3>Hit the target</h3><p>Make 10% without losing 5% in a day or 10% overall. Trade as long as you need.</p></article>
+    <article class="card"><span class="num">03</span><h3>Get paid</h3><p>Verified traders keep 80 to 90% of the profit, paid on a 14-day cycle.</p></article>
+  </div>
+</section>
+
+<section class="section rules">
+  <h2>The rules, no small print</h2>
+  <ul class="rule-list">
+    <li><strong>Profit target</strong><span>10% of account size</span></li>
+    <li><strong>Maximum daily loss</strong><span>5% of account size</span></li>
+    <li><strong>Maximum overall loss</strong><span>10% of account size</span></li>
+    <li><strong>Minimum trading days</strong><span>4</span></li>
+    <li><strong>Consistency</strong><span>No single day above 40% of total profit</span></li>
+  </ul>
+</section>
+
+<section id="pricing" class="section">
+  <h2>Pick your account</h2>
+  <div class="grid four">
+    {% for plan in plans %}
+    <article class="card price {% if plan.size == 50000 %}featured{% endif %}">
+      <h3>{{ plan.name }}</h3>
+      <p class="size">${{ "{:,}".format(plan.size) }}</p>
+      <p class="fee">${{ plan.price_usd }} <span>one-time</span></p>
+      <ul>
+        <li>{{ (plan.profit_target_pct * 100)|int }}% profit target</li>
+        <li>{{ (plan.max_daily_loss_pct * 100)|int }}% daily loss</li>
+        <li>{{ plan.profit_split_pct }}% profit split</li>
+        <li>{{ plan.min_trading_days }} min trading days</li>
+      </ul>
+      <a class="btn full" href="{{ url_for('checkout', plan_id=plan.id) if current_user() else url_for('signup') }}">Start {{ plan.name }}</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="faq" class="section">
+  <h2>Questions traders ask</h2>
+  <details><summary>Are the accounts real money?</summary><p>No. Evaluation and funded accounts are simulated. You trade a live market feed, and we pay your share of the simulated profit.</p></details>
+  <details><summary>Can I hold trades overnight?</summary><p>Yes. There is no time limit and no restriction on holding positions over the weekend.</p></details>
+  <details><summary>How fast are payouts?</summary><p>Payout requests are processed on a 14-day cycle after the evaluation is passed and KYC is complete.</p></details>
+  <details><summary>What happens if I breach a rule?</summary><p>The account closes automatically. You can buy a new evaluation at any time.</p></details>
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/hero3d.js') }}"></script>
+{% endblock %}

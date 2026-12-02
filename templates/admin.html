@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Admin · FundedEdge{% endblock %}
+{% block content %}
+<section class="dash">
+  <div class="dash-head"><h1>Operations</h1></div>
+
+  <div class="grid four metrics">
+    <div class="card metric"><span>Accounts</span><strong>{{ accounts|length }}</strong></div>
+    <div class="card metric"><span>Funded (passed)</span><strong>{{ accounts|selectattr('status','equalto','passed')|list|length }}</strong></div>
+    <div class="card metric"><span>Failed</span><strong>{{ accounts|selectattr('status','equalto','failed')|list|length }}</strong></div>
+    <div class="card metric"><span>Payout requests</span><strong>{{ payouts|length }}</strong></div>
+  </div>
+
+  <div class="card">
+    <h3>Deposit orders</h3>
+    {% if orders %}
+    <table>
+      <thead><tr><th>Ref</th><th>Trader</th><th>Plan</th><th>Amount</th><th>Asset</th><th>Tx hash</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td><code>{{ o.reference }}</code></td>
+          <td>{{ o.user.email }}</td>
+          <td>{{ o.plan.name }}</td>
+          <td>${{ o.amount_usd }}</td>
+          <td>{{ o.asset }}</td>
+          <td class="small">{{ o.tx_hash[:14] }}{% if o.tx_hash|length > 14 %}…{% endif %}</td>
+          <td><span class="badge {{ 'passed' if o.status == 'confirmed' else ('failed' if o.status in ('cancelled','expired') else 'in_progress') }}">{{ o.status }}</span></td>
+          <td class="actions">
+            {% if o.status == 'pending' %}
+            <form method="post" action="{{ url_for('admin_order', order_id=o.id, action='confirm') }}"><button class="btn tiny">Confirm</button></form>
+            <form method="post" action="{{ url_for('admin_order', order_id=o.id, action='cancel') }}"><button class="btn tiny ghost">Cancel</button></form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">No orders yet.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h3>KYC review queue</h3>
+    {% if submissions %}
+    <table>
+      <thead><tr><th>Name</th><th>Country</th><th>Document</th><th>Files</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for k in submissions %}
+        <tr>
+          <td>{{ k.legal_name }}</td>
+          <td>{{ k.country }}</td>
+          <td class="small">{{ k.id_type|replace('_',' ') }} · {{ k.id_number }}</td>
+          <td class="small">
+            {% if k.doc_path %}<a href="{{ url_for('admin_kyc_file', submission_id=k.id, which='doc') }}" target="_blank">ID</a>{% endif %}
+            {% if k.selfie_path %} <a href="{{ url_for('admin_kyc_file', submission_id=k.id, which='selfie') }}" target="_blank">Selfie</a>{% endif %}
+          </td>
+          <td><span class="badge {{ 'passed' if k.status == 'verified' else ('failed' if k.status in ('rejected','duplicate') else 'in_progress') }}">{{ k.status }}</span></td>
+          <td class="actions">
+            {% if k.status != 'verified' %}
+            <form method="post" action="{{ url_for('admin_kyc_review', submission_id=k.id, action='approve') }}"><button class="btn tiny">Approve</button></form>
+            <form method="post" action="{{ url_for('admin_kyc_review', submission_id=k.id, action='reject') }}"><button class="btn tiny ghost">Reject</button></form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">Nothing in the queue.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Accounts</h3>
+    <table>
+      <thead><tr><th>Login</th><th>Trader</th><th>Size</th><th>Status</th><th>P&L</th><th>KYC</th><th></th></tr></thead>
+      <tbody>
+      {% for a in accounts %}
+        {% set s = states[a.id] %}
+        <tr>
+          <td>{{ a.login }}</td>
+          <td>{{ a.user.email }}</td>
+          <td>${{ "{:,}".format(a.size) }}</td>
+          <td><span class="badge {{ s.status }}">{{ s.status|replace('_',' ') }}</span></td>
+          <td class="{{ 'up' if s.total_pnl >= 0 else 'down' }}">${{ "{:,.2f}".format(s.total_pnl) }}</td>
+          <td>{{ a.kyc_status }}</td>
+          <td class="actions">
+            <form method="post" action="{{ url_for('admin_kyc', account_id=a.id) }}"><button class="btn tiny">Toggle KYC</button></form>
+            <form method="post" action="{{ url_for('admin_reset', account_id=a.id) }}"><button class="btn tiny ghost">Reset</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Payout requests</h3>
+    {% if payouts %}
+    <table>
+      <thead><tr><th>Account</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for p in payouts %}
+        <tr>
+          <td>{{ p.account.login }}</td>
+          <td>${{ "{:,.2f}".format(p.amount) }}</td>
+          <td>{{ p.method }}</td>
+          <td>{{ p.status }}</td>
+          <td class="actions">
+            <form method="post" action="{{ url_for('admin_payout', payout_id=p.id, action='approve') }}"><button class="btn tiny">Approve</button></form>
+            <form method="post" action="{{ url_for('admin_payout', payout_id=p.id, action='reject') }}"><button class="btn tiny ghost">Reject</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">Nothing pending.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}
