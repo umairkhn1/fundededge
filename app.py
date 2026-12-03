@@ -24,10 +24,10 @@ ORDER_TTL_MINUTES = 60
 # One receiving wallet per asset. Set the real addresses in the environment
 # before launch; never hardcode a live address in source control.
 CRYPTO_ASSETS = {
-    "USDT_BEP20": {"label": "USDT (BEP20)", "network": "BNB Smart Chain",
-                   "address": os.environ.get("USDT_BEP20_ADDRESS", "SET_USDT_BEP20_ADDRESS")},
     "USDT_TRC20": {"label": "USDT (TRC20)", "network": "TRON",
                    "address": os.environ.get("USDT_TRC20_ADDRESS", "TMTyyuZU1huPcAxMPREnu6VJbq3Lo7cnYu")},
+    "USDT_BEP20": {"label": "USDT (BEP20)", "network": "BNB Smart Chain",
+                   "address": os.environ.get("USDT_BEP20_ADDRESS", "SET_USDT_BEP20_ADDRESS")},
     "USDT_ERC20": {"label": "USDT (ERC20)", "network": "Ethereum",
                    "address": os.environ.get("USDT_ERC20_ADDRESS", "SET_USDT_ERC20_ADDRESS")},
     "BTC": {"label": "Bitcoin", "network": "Bitcoin",
