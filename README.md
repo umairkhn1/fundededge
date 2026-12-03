@@ -22,6 +22,21 @@ Demo logins (seeded):
 
 Tests: `python -m pytest -q`
 
+## Deploy on Vercel (test deployment)
+
+The repo is Vercel-ready: `api/index.py` is the WSGI entrypoint and `vercel.json`
+rewrites every route to it while bundling `templates/` and `static/`.
+
+1. vercel.com, Add New, Project, import `umairkhn1/fundededge`.
+2. Framework preset: **Other**. No build command, no output directory.
+3. Environment variable: `SECRET_KEY` = any long random string.
+4. Deploy.
+
+What to expect on Vercel: the SQLite file and uploads live in `/tmp`, so the demo
+data reseeds on every cold start and uploaded documents disappear. That is fine for
+demos and QA. For anything real, set `DATABASE_URL` to a Postgres instance and move
+uploads to object storage (S3 or R2).
+
 ## What is built
 
 - Marketing site: 3D hero (three.js), rules, pricing pulled from the DB, FAQ

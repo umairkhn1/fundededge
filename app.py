@@ -12,7 +12,12 @@ from engine import Rules, compute_state
 from models import (Account, KycSubmission, Order, Payout, Plan, Trade, User, db)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-UPLOAD_DIR = os.path.join(BASE_DIR, "instance", "uploads")
+SERVERLESS = bool(os.environ.get("VERCEL"))
+# Serverless filesystems are read-only apart from /tmp, so the SQLite file and
+# uploaded documents live there. Swap DATABASE_URL for Postgres in production.
+DEFAULT_DB_URI = "sqlite:////tmp/propfirm.db" if SERVERLESS else "sqlite:///" + os.path.join(BASE_DIR, "propfirm.db")
+UPLOAD_DIR = os.environ.get("UPLOAD_DIR") or (
+    "/tmp/uploads" if SERVERLESS else os.path.join(BASE_DIR, "instance", "uploads"))
 ALLOWED_DOCS = {"pdf", "png", "jpg", "jpeg", "webp"}
 ORDER_TTL_MINUTES = 60
 
@@ -29,11 +34,15 @@ CRYPTO_ASSETS = {
 def create_app(db_uri: str | None = None) -> Flask:
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
-    app.config["SQLALCHEMY_DATABASE_URI"] = db_uri or "sqlite:///" + os.path.join(BASE_DIR, "propfirm.db")
+    app.config["SQLALCHEMY_DATABASE_URI"] = db_uri or os.environ.get("DATABASE_URL") or DEFAULT_DB_URI
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     db.init_app(app)
+
+    from bootstrap import ensure_seeded
+    with app.app_context():
+        ensure_seeded()
 
     def current_user():
         uid = session.get("uid")
