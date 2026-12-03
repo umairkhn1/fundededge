@@ -1,4 +1,4 @@
-// Gold wireframe torus knot + drifting particles. Three.js from CDN.
+// Wireframe knot + drifting particles behind the hero. Three.js from CDN.
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
 const canvas = document.getElementById('hero3d');
@@ -12,7 +12,7 @@ if (canvas) {
 
   const knot = new THREE.Mesh(
     new THREE.TorusKnotGeometry(1.7, 0.42, 180, 24),
-    new THREE.MeshBasicMaterial({ color: 0xd8b45a, wireframe: true, transparent: true, opacity: 0.28 })
+    new THREE.MeshBasicMaterial({ color: 0x0781fe, wireframe: true, transparent: true, opacity: 0.22 })
   );
   scene.add(knot);
 
@@ -21,7 +21,7 @@ if (canvas) {
   for (let i = 0; i < count * 3; i++) positions[i] = (Math.random() - 0.5) * 16;
   const dots = new THREE.Points(
     positions.length ? new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(positions, 3)) : null,
-    new THREE.PointsMaterial({ color: 0xf2d98a, size: 0.045, transparent: true, opacity: 0.6 })
+    new THREE.PointsMaterial({ color: 0x3daafe, size: 0.045, transparent: true, opacity: 0.55 })
   );
   scene.add(dots);
 

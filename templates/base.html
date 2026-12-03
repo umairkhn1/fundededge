@@ -3,45 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
 <title>{% block title %}FundedEdge{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-<header class="nav">
-  <a class="brand" href="{{ url_for('landing') }}"><span class="dot"></span> FundedEdge</a>
-  <nav class="nav-links">
-    <a href="{{ url_for('landing') }}#how">How it works</a>
-    <a href="{{ url_for('landing') }}#pricing">Pricing</a>
-    <a href="{{ url_for('landing') }}#faq">FAQ</a>
-    {% if current_user() %}
-      <a href="{{ url_for('dashboard') }}">Dashboard</a>
-      {% if current_user().is_admin %}<a href="{{ url_for('admin') }}">Admin</a>{% endif %}
-      <a class="btn ghost" href="{{ url_for('logout') }}">Log out</a>
-    {% else %}
-      <a href="{{ url_for('login') }}">Log in</a>
-      <a class="btn" href="{{ url_for('signup') }}">Get funded</a>
-    {% endif %}
-  </nav>
-</header>
+<div class="chrome">
+  {% include "_promo.html" %}
+  {% include "_nav.html" %}
+</div>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-    <div class="flash-wrap">
-      {% for cat, msg in messages %}
-        <div class="flash {{ cat }}">{{ msg }}</div>
-      {% endfor %}
-    </div>
-  {% endif %}
-{% endwith %}
+{% include "_flash.html" %}
 
 <main>{% block content %}{% endblock %}</main>
 
-<footer class="footer">
-  <p>FundedEdge is a trading evaluation platform. All accounts are simulated. Trading involves substantial risk.</p>
-  <p class="muted">Prototype build · demo data only</p>
-</footer>
+{% include "_footer.html" %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

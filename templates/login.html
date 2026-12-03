@@ -1,13 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Log in · FundedEdge{% endblock %}
 {% block content %}
-<section class="auth">
+<section class="auth auth-split">
   <form class="card form" method="post">
     <h2>Log in</h2>
-    <label>Email<input type="email" name="email" required autocomplete="email"></label>
-    <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+    <p class="muted small" style="margin-top:-.3rem">Access your client area, objectives and payouts.</p>
+    <label>Email<input type="email" name="email" required autocomplete="email" placeholder="you@company.com"></label>
+    <label>Password<input type="password" name="password" required autocomplete="current-password" placeholder="••••••••"></label>
     <button class="btn full" type="submit">Log in</button>
-    <p class="muted">No account? <a href="{{ url_for('signup') }}">Create one</a></p>
+    <p class="muted small">No account yet? <a href="{{ url_for('signup') }}" style="color:var(--brand-hi)">Create one</a></p>
   </form>
+
+  <aside class="auth-aside">
+    <h2>One evaluation.<br>One dashboard.<br><span class="brand-txt">Every number live.</span></h2>
+    <p>Objectives, equity curve, trade history and payout status stay on one screen from your first trade to the transfer.</p>
+    <ul class="auth-points">
+      <li>Profit target, daily loss and maximum loss tracked on every closed trade</li>
+      <li>Identity verified once, then payouts on a 14-day cycle</li>
+      <li>One account per verified person, rules fixed before you buy</li>
+    </ul>
+    <dl class="hero-stats">
+      <div><dt>Profit split</dt><dd>up to 90%</dd></div>
+      <div><dt>Time limit</dt><dd>none</dd></div>
+      <div><dt>Min trading days</dt><dd>4</dd></div>
+      <div><dt>Payout cycle</dt><dd>14 days</dd></div>
+    </dl>
+  </aside>
 </section>
 {% endblock %}

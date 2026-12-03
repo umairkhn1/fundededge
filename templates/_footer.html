@@ -1,0 +1,48 @@
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="about">
+      <a class="brand" href="{{ url_for('landing') }}">
+        <span class="mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.2L12 3l8 6.2V20h-5.6v-6.1h-4.8V20H4z"/></svg>
+        </span>
+        FundedEdge
+      </a>
+      <p style="margin-top:.8rem">An evaluation platform for disciplined traders. Prove your edge on a funded account and keep up to 90% of the profit.</p>
+    </div>
+    <div>
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="{{ url_for('landing') }}#how">How it works</a></li>
+        <li><a href="{{ url_for('landing') }}#pricing">Account sizes</a></li>
+        <li><a href="{{ url_for('landing') }}#rules">Trading objectives</a></li>
+        <li><a href="{{ url_for('landing') }}#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Your account</h4>
+      <ul>
+        {% if current_user() %}
+        <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+        <li><a href="{{ url_for('kyc') }}">Identity verification</a></li>
+        <li><a href="{{ url_for('logout') }}">Log out</a></li>
+        {% else %}
+        <li><a href="{{ url_for('login') }}">Log in</a></li>
+        <li><a href="{{ url_for('signup') }}">Create account</a></li>
+        <li><a href="{{ url_for('landing') }}#pricing">Buy an evaluation</a></li>
+        {% endif %}
+      </ul>
+    </div>
+    <div>
+      <h4>Policy</h4>
+      <ul>
+        <li>All accounts are simulated</li>
+        <li>One account per verified person</li>
+        <li>Payouts after identity verification</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-legal">
+    <p>© 2026 FundedEdge. All rights reserved.</p>
+    <p>All accounts are simulated. Trading involves substantial risk of loss.</p>
+  </div>
+</footer>

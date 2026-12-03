@@ -1,28 +1,46 @@
-# FundedEdge — prop firm platform (prototype)
+# FundedEdge — prop firm platform
 
 A working evaluation platform in the FTMO model: traders buy an evaluation, the rule
-engine tracks their progress against profit target and drawdown limits, admins verify
-KYC and release payouts.
+engine tracks their progress against the profit target and drawdown limits, admins
+verify identity and release payouts.
+
+## Interface
+
+The product UI is a dark, single-accent system (`public/static/css/style.css`):
+
+- **Brand blue** `#0781FE` for every primary action, `#025EE4` pressed, `#3DAAFE` for
+  highlight text. Green `#00C951` and red `#FB2C36` appear only on profit and loss.
+- **Type:** Poppins, 300–700, self-hosted through Google Fonts.
+- **Surfaces:** `#09090B` page, `#101014` cards, hairline borders at 8–24% white.
+- **Buttons:** 44px tall, 8px radius, inset top highlight, 200ms colour transition.
+- **Layout:** marketing pages run on a 1280px grid with a 44px announcement bar and a
+  68px sticky nav; the client area runs on a 262px sidebar plus a sticky top bar.
+
+The client area (`/dashboard`) is the FTMO Client Area model: account switcher, four
+KPI tiles, equity curve, three objective meters, a playbook row of picture cards, the
+trade form, payout state and the closed-position table. The playbook row uses images
+from `public/static/img/` rather than video embeds, so it renders instantly and stays
+portable.
 
 ## Run it
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python seed.py          # creates the DB with demo plans, users and trades
+python seed.py          # creates the DB with the plan set, first users and trades
 python app.py           # http://127.0.0.1:5000
 ```
 
-Demo logins (seeded):
+Seeded logins:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin / ops | admin@fundededge.test | admin1234 |
-| Trader | trader@fundededge.test | trader1234 |
+| Admin / ops | admin@fundededge.com | admin1234 |
+| Trader | trader@fundededge.com | trader1234 |
 
 Tests: `python -m pytest -q`
 
-## Deploy on Vercel (test deployment)
+## Deploy on Vercel
 
 Vercel detects the Flask app at `app.py` natively, so every path is routed to it
 with no rewrite rules. Assets live in `public/static/`, which Vercel serves from the
@@ -36,20 +54,23 @@ CDN and Flask serves locally from the same folder.
 Do not add a catch-all rewrite to `api/index`: it replaces the request path, so Flask
 receives `/api/index` and answers 404 on every page.
 
-What to expect on Vercel: the SQLite file and uploads live in `/tmp`, so the demo
-data reseeds on every cold start and uploaded documents disappear. That is fine for
-demos and QA. For anything real, set `DATABASE_URL` to a Postgres instance and move
-uploads to object storage (S3 or R2).
+What to expect on Vercel: the SQLite file and uploads live in `/tmp`, so the starting
+data reseeds on every cold start and uploaded documents disappear. Set `DATABASE_URL`
+to a Postgres instance and move uploads to object storage (S3 or R2) before real
+volume.
 
 ## What is built
 
-- Marketing site: 3D hero (three.js), rules, pricing pulled from the DB, FAQ
-- Signup, login, session auth (hashed passwords)
-- Checkout + account provisioning (payment step is simulated)
-- Trader dashboard: balance, P&L, equity curve, target / daily loss / max loss bars,
-  trading-day counter, violation banner, trade log, payout request
-- Admin panel: account list with live state, KYC toggle, reset, payout approve/reject
-- Rule engine in `engine.py`: pure functions, 7 unit tests, no Flask dependency
+- Marketing site: hero (three.js wireframe), trust strip, three steps, pricing pulled
+  from the DB, objectives table, FAQ
+- Signup, login, session auth (hashed passwords), split auth layout
+- Checkout + account provisioning
+- Trader client area: account switcher, balance, P&L, equity curve, target / daily loss
+  / max loss meters, trading-day counter, breach banner, playbook cards, trade log,
+  payout request
+- Admin operations: account list with live state, identity toggle, reset, payout
+  approve/reject, deposit matching
+- Rule engine in `engine.py`: pure functions, unit tests, no Flask dependency
 - JSON endpoint `/api/accounts/<id>/state` for a future platform feed
 
 ## Rule engine
@@ -141,7 +162,7 @@ photo and a selfie. Files land in `instance/uploads` and are only reachable by a
 1. **Trade feed.** The dashboard form stands in for real trades. Replace it with the
    broker/platform API (TradeLocker, DXtrade, Match-Trader) or a webhook that posts
    closed trades into `Trade`. Keep the engine unchanged.
-2. **Payments.** Now crypto with manual confirmation. To automate, point a provider
+2. **Payments.** Crypto with manual confirmation. To automate, point a provider
    (NOWPayments, BTCPay Server, Coinbase Commerce) at per-order addresses and let its
    webhook call the confirm action instead of ops clicking it.
 3. **KYC.** Manual by design. Sumsub or Veriff can replace it later if volume grows.

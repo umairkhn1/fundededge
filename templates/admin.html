@@ -1,8 +1,67 @@
-{% extends "base.html" %}
-{% block title %}Admin · FundedEdge{% endblock %}
-{% block content %}
-<section class="dash">
-  <div class="dash-head"><h1>Operations</h1></div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<title>Operations · FundedEdge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="app">
+
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('landing') }}">
+    <span class="mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.2L12 3l8 6.2V20h-5.6v-6.1h-4.8V20H4z"/></svg>
+    </span>
+    FundedEdge
+  </a>
+  <div class="side-label">Operations</div>
+  <nav class="side-nav">
+    <a href="{{ url_for('dashboard') }}">
+      <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z"/></svg>
+      My account
+    </a>
+    <a class="active" href="{{ url_for('admin') }}">
+      <svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/></svg>
+      Operations
+    </a>
+    <a href="{{ url_for('landing') }}#faq">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3"/><path d="M12 17h.01"/></svg>
+      Support notes
+    </a>
+  </nav>
+  <div class="side-foot">
+    <a class="btn ghost sm" href="{{ url_for('logout') }}">Log out</a>
+  </div>
+</aside>
+
+<div class="app-main">
+  <header class="topbar">
+    <div class="crumbs">Operations <span class="sep">/</span> <b>Deposits, identity, payouts</b></div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <span class="avatar">{{ (current_user().full_name or current_user().email)[:1]|upper }}</span>
+        {{ current_user().full_name or current_user().email }}
+      </div>
+    </div>
+  </header>
+
+  <main class="app-content">
+    {% include "_flash.html" %}
+<div class="dash-stack">
+  <div class="acct-head">
+    <div>
+      <h1>Operations</h1>
+      <p class="sub">Deposit matching, identity review and payout approvals in one queue.</p>
+    </div>
+    <div class="acct-tools">
+      <span class="badge in_progress">Live queue</span>
+    </div>
+  </div>
 
   <div class="grid four metrics">
     <div class="card metric"><span>Accounts</span><strong>{{ accounts|length }}</strong></div>
@@ -17,7 +76,7 @@
       <form method="post" action="{{ url_for('admin_scan_deposits') }}"><button class="btn tiny">Scan chain now</button></form>
     </div>
     {% if orders %}
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Ref</th><th>Trader</th><th>Plan</th><th>Amount</th><th>Asset</th><th>Tx hash</th><th>Status</th><th></th></tr></thead>
       <tbody>
       {% for o in orders %}
@@ -42,14 +101,14 @@
         </tr>
       {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     {% else %}<p class="muted">No orders yet.</p>{% endif %}
   </div>
 
   <div class="card">
     <h3>KYC review queue</h3>
     {% if submissions %}
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Name</th><th>Country</th><th>Document</th><th>Files</th><th>Status</th><th></th></tr></thead>
       <tbody>
       {% for k in submissions %}
@@ -71,14 +130,14 @@
         </tr>
       {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     {% else %}<p class="muted">Nothing in the queue.</p>{% endif %}
   </div>
 
   <div class="card">
     <h3>Accounts</h3>
-    <table>
-      <thead><tr><th>Login</th><th>Trader</th><th>Size</th><th>Status</th><th>P&L</th><th>KYC</th><th></th></tr></thead>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Login</th><th>Trader</th><th>Size</th><th>Status</th><th>P&amp;L</th><th>KYC</th><th></th></tr></thead>
       <tbody>
       {% for a in accounts %}
         {% set s = states[a.id] %}
@@ -96,13 +155,13 @@
         </tr>
       {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card">
     <h3>Payout requests</h3>
     {% if payouts %}
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Account</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr></thead>
       <tbody>
       {% for p in payouts %}
@@ -118,8 +177,11 @@
         </tr>
       {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     {% else %}<p class="muted">Nothing pending.</p>{% endif %}
   </div>
-</section>
-{% endblock %}
+</div>
+  </main>
+</div>
+</body>
+</html>

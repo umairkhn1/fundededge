@@ -1,14 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Create account · FundedEdge{% endblock %}
 {% block content %}
-<section class="auth">
+<section class="auth auth-split">
   <form class="card form" method="post">
     <h2>Create your account</h2>
-    <label>Full name<input type="text" name="full_name" autocomplete="name"></label>
-    <label>Email<input type="email" name="email" required autocomplete="email"></label>
-    <label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <p class="muted small" style="margin-top:-.3rem">Two minutes, then pick your account size.</p>
+    <label>Full name<input type="text" name="full_name" autocomplete="name" placeholder="Your legal name"></label>
+    <label>Email<input type="email" name="email" required autocomplete="email" placeholder="you@company.com"></label>
+    <label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
     <button class="btn full" type="submit">Continue</button>
-    <p class="muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+    <p class="muted small">Already registered? <a href="{{ url_for('login') }}" style="color:var(--brand-hi)">Log in</a></p>
   </form>
+
+  <aside class="auth-aside">
+    <h2>Start with the rules.<br><span class="brand-txt">Then trade them.</span></h2>
+    <p>Every objective is published before you pay, checked on each closed trade, and shown live in your client area.</p>
+    <ul class="auth-points">
+      <li>10% profit target, 5% daily loss, 10% maximum loss</li>
+      <li>Four minimum trading days, no maximum</li>
+      <li>Identity verified once, payouts on a 14-day cycle</li>
+    </ul>
+    <dl class="hero-stats">
+      <div><dt>Accounts</dt><dd>$10K – $100K</dd></div>
+      <div><dt>Profit split</dt><dd>80–90%</dd></div>
+      <div><dt>Evaluation</dt><dd>1 step</dd></div>
+      <div><dt>Time limit</dt><dd>none</dd></div>
+    </dl>
+  </aside>
 </section>
 {% endblock %}

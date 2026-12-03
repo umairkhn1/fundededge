@@ -1,0 +1,24 @@
+<header class="nav">
+  <a class="brand" href="{{ url_for('landing') }}">
+    <span class="mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.2L12 3l8 6.2V20h-5.6v-6.1h-4.8V20H4z"/></svg>
+    </span>
+    FundedEdge
+  </a>
+  <nav class="nav-links">
+    <a href="{{ url_for('landing') }}#how">How it works</a>
+    <a href="{{ url_for('landing') }}#pricing">Accounts</a>
+    <a href="{{ url_for('landing') }}#rules">Rules</a>
+    <a href="{{ url_for('landing') }}#faq">FAQ</a>
+  </nav>
+  <div class="nav-actions">
+    {% if current_user() %}
+      <a class="btn ghost sm" href="{{ url_for('dashboard') }}">Dashboard</a>
+      {% if current_user().is_admin %}<a class="btn ghost sm" href="{{ url_for('admin') }}">Operations</a>{% endif %}
+      <a class="btn sm" href="{{ url_for('logout') }}">Log out</a>
+    {% else %}
+      <a class="nav-login" href="{{ url_for('login') }}">Log in</a>
+      <a class="btn sm" href="{{ url_for('signup') }}">Get started</a>
+    {% endif %}
+  </div>
+</header>

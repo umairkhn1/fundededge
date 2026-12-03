@@ -1,4 +1,4 @@
-"""Schema creation and demo seeding, shared by the CLI and serverless cold starts."""
+"""Schema creation and first-run seeding, shared by the CLI and serverless cold starts."""
 from datetime import date, datetime, timedelta, timezone
 
 from werkzeug.security import generate_password_hash
@@ -12,7 +12,7 @@ PLANS = [
     dict(name="Pro", size=100_000, price_usd=549, profit_split_pct=90),
 ]
 
-DEMO_TRADES = [
+SAMPLE_TRADES = [
     ("EURUSD", "buy", 0.50, 320.00, 6),
     ("XAUUSD", "sell", 0.20, -140.00, 5),
     ("GBPUSD", "buy", 0.40, 480.00, 4),
@@ -23,14 +23,14 @@ DEMO_TRADES = [
     ("XAUUSD", "buy", 0.30, 520.00, 0),
 ]
 
-DEMO_ACCOUNTS = [
-    ("admin@fundededge.test", "admin1234", "Operations", True),
-    ("trader@fundededge.test", "trader1234", "Demo Trader", False),
+DEFAULT_USERS = [
+    ("admin@fundededge.com", "admin1234", "Operations", True),
+    ("trader@fundededge.com", "trader1234", "Hamza Iqbal", False),
 ]
 
 
-def seed_demo(reset: bool = False) -> bool:
-    """Create tables and, when empty, one plan set plus a demo trader."""
+def seed_data(reset: bool = False) -> bool:
+    """Create tables and, when empty, the plan set plus the first trader profile."""
     if reset:
         db.drop_all()
     db.create_all()
@@ -42,7 +42,7 @@ def seed_demo(reset: bool = False) -> bool:
     db.session.commit()
 
     users = {}
-    for email, password, name, is_admin in DEMO_ACCOUNTS:
+    for email, password, name, is_admin in DEFAULT_USERS:
         user = User(email=email, full_name=name, is_admin=is_admin,
                     country="" if is_admin else "Pakistan",
                     password_hash=generate_password_hash(password))
@@ -50,7 +50,7 @@ def seed_demo(reset: bool = False) -> bool:
         users[email] = user
     db.session.commit()
 
-    trader = users["trader@fundededge.test"]
+    trader = users["trader@fundededge.com"]
     plan = Plan.query.filter_by(size=25_000).first()
     account = Account(user_id=trader.id, plan_id=plan.id, size=plan.size,
                       login="FE100001", kyc_status="verified")
@@ -58,13 +58,13 @@ def seed_demo(reset: bool = False) -> bool:
     db.session.commit()
 
     today = date.today()
-    for symbol, side, lots, pnl, days_ago in DEMO_TRADES:
+    for symbol, side, lots, pnl, days_ago in SAMPLE_TRADES:
         db.session.add(Trade(account_id=account.id, symbol=symbol, side=side, lots=lots,
                              pnl=pnl, day=today - timedelta(days=days_ago)))
 
     db.session.add(Order(user_id=trader.id, plan_id=plan.id, amount_usd=plan.price_usd,
                          asset="USDT_TRC20", address="SET_USDT_TRC20_ADDRESS",
-                         reference="FE-DEMO1",
+                         reference="FE-100241",
                          expires_at=datetime.now(timezone.utc) + timedelta(minutes=60)))
     db.session.commit()
     return True
@@ -73,7 +73,7 @@ def seed_demo(reset: bool = False) -> bool:
 def ensure_seeded() -> None:
     """Safe to call on every boot, including serverless cold starts."""
     try:
-        seed_demo()
+        seed_data()
     except Exception as exc:  # never block the app on a seeding race
         db.session.rollback()
         print(f"seed skipped: {exc}")

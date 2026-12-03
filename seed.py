@@ -1,13 +1,13 @@
-"""Reset the local database and load demo data.
+"""Reset the local database and load the starting data.
 
     python seed.py
 
-Logins: admin@fundededge.test / admin1234, trader@fundededge.test / trader1234
+Logins: admin@fundededge.com / admin1234, trader@fundededge.com / trader1234
 """
 from app import create_app
-from bootstrap import seed_demo
+from bootstrap import seed_data
 
 app = create_app()
 with app.app_context():
-    seed_demo(reset=True)
-    print("seeded: admin@fundededge.test / admin1234, trader@fundededge.test / trader1234")
+    seed_data(reset=True)
+    print("seeded: admin@fundededge.com / admin1234, trader@fundededge.com / trader1234")
