@@ -87,6 +87,24 @@ export BTC_ADDRESS=...
 export ETH_ADDRESS=...
 ```
 
+### Seeing that someone paid
+
+The app watches the chain, it does not guess from the trader's word.
+
+- **Admin, Deposit orders, "Scan chain now"** checks every pending order against the
+  wallet and moves a paid one from `pending` to `detected`, showing the txid and the
+  amount received. `Confirm` then provisions the account.
+- **Vercel Cron** calls `GET /api/cron/check-deposits` hourly (see `vercel.json`), so
+  detection happens without anyone clicking. Hobby plans only allow daily crons.
+- **Locally** run `python watcher.py` to poll every 60 seconds.
+- **Telegram alert** on every detection: set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+- `TRONGRID_API_KEY` is optional but avoids TronGrid rate limits. `CRON_SECRET` locks
+  the cron route so only Vercel can call it.
+
+Matching rules: USDT is matched by amount within 3% of the order value, BTC and ETH
+flag any incoming transfer after the order was created, and a txid is only ever
+credited to one order. Nothing auto-confirms: a human still clicks Confirm.
+
 Ops rules that matter more than the code:
 
 - Credit only after the deposit confirms on chain (USDT TRC20: 20+ confirmations).
