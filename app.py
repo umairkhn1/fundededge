@@ -323,7 +323,7 @@ def create_app(db_uri: str | None = None) -> Flask:
     @admin_required
     def admin_order(order_id, action):
         order = db.session.get(Order, order_id) or abort(404)
-        if order.status != "pending":
+        if order.status not in ("pending", "detected"):
             flash("That order is already closed.", "error")
             return redirect(url_for("admin"))
         if action == "confirm":
@@ -334,6 +334,26 @@ def create_app(db_uri: str | None = None) -> Flask:
             order.status = "cancelled"
         db.session.commit()
         return redirect(url_for("admin"))
+
+    @app.post("/admin/scan-deposits")
+    @admin_required
+    def admin_scan_deposits():
+        from deposits import check_pending
+        result = check_pending()
+        if result["detected"]:
+            flash(f"Found {len(result['detected'])} new deposit(s): "
+                  f"{', '.join(result['detected'])}", "ok")
+        else:
+            flash(f"Checked {result['scanned']} pending order(s), no new deposits.", "ok")
+        return redirect(url_for("admin"))
+
+    @app.get("/api/cron/check-deposits")
+    def cron_check_deposits():
+        secret = os.environ.get("CRON_SECRET")
+        if secret and request.headers.get("Authorization") != f"Bearer {secret}":
+            abort(401)
+        from deposits import check_pending
+        return jsonify(check_pending())
 
     @app.post("/admin/kyc/<int:submission_id>/<action>")
     @admin_required

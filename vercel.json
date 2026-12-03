@@ -4,5 +4,11 @@
     "app.py": {
       "includeFiles": "templates/**"
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/check-deposits",
+      "schedule": "0 * * * *"
+    }
+  ]
 }

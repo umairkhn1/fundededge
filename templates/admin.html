@@ -12,7 +12,10 @@
   </div>
 
   <div class="card">
-    <h3>Deposit orders</h3>
+    <div class="chart-head">
+      <h3>Deposit orders</h3>
+      <form method="post" action="{{ url_for('admin_scan_deposits') }}"><button class="btn tiny">Scan chain now</button></form>
+    </div>
     {% if orders %}
     <table>
       <thead><tr><th>Ref</th><th>Trader</th><th>Plan</th><th>Amount</th><th>Asset</th><th>Tx hash</th><th>Status</th><th></th></tr></thead>
@@ -24,10 +27,14 @@
           <td>{{ o.plan.name }}</td>
           <td>${{ o.amount_usd }}</td>
           <td>{{ o.asset }}</td>
-          <td class="small">{{ o.tx_hash[:14] }}{% if o.tx_hash|length > 14 %}…{% endif %}</td>
+          <td class="small">
+            {% if o.detected_tx %}<code>{{ o.detected_tx[:12] }}…</code><br>{{ "%.2f"|format(o.detected_amount) }} {{ o.asset }}
+            {% elif o.tx_hash %}{{ o.tx_hash[:14] }}{% if o.tx_hash|length > 14 %}…{% endif %}
+            {% else %}<span class="muted">waiting</span>{% endif %}
+          </td>
           <td><span class="badge {{ 'passed' if o.status == 'confirmed' else ('failed' if o.status in ('cancelled','expired') else 'in_progress') }}">{{ o.status }}</span></td>
           <td class="actions">
-            {% if o.status == 'pending' %}
+            {% if o.status in ('pending', 'detected') %}
             <form method="post" action="{{ url_for('admin_order', order_id=o.id, action='confirm') }}"><button class="btn tiny">Confirm</button></form>
             <form method="post" action="{{ url_for('admin_order', order_id=o.id, action='cancel') }}"><button class="btn tiny ghost">Cancel</button></form>
             {% endif %}
