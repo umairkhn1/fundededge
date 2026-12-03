@@ -36,3 +36,15 @@ def test_btc_any_incoming_is_flagged():
 
 def test_no_transfers_means_no_match():
     assert match_order(order(), [], set()) is None
+
+
+def test_bep20_amount_parsed_with_18_decimals():
+    from deposits import EVM_USDT
+    assert EVM_USDT["USDT_BEP20"]["decimals"] == 18
+    assert EVM_USDT["USDT_ERC20"]["decimals"] == 6
+
+
+def test_bep20_is_matched_as_stablecoin():
+    o = order(amount=99, asset="USDT_BEP20")
+    assert match_order(o, [transfer(amount=99.0)], set()) is not None
+    assert match_order(o, [transfer(amount=200.0)], set()) is None

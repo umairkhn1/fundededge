@@ -24,10 +24,16 @@ ORDER_TTL_MINUTES = 60
 # One receiving wallet per asset. Set the real addresses in the environment
 # before launch; never hardcode a live address in source control.
 CRYPTO_ASSETS = {
-    "USDT_TRC20": {"label": "USDT (TRC20)", "address": os.environ.get("USDT_TRC20_ADDRESS", "SET_USDT_TRC20_ADDRESS")},
-    "USDT_ERC20": {"label": "USDT (ERC20)", "address": os.environ.get("USDT_ERC20_ADDRESS", "SET_USDT_ERC20_ADDRESS")},
-    "BTC": {"label": "Bitcoin", "address": os.environ.get("BTC_ADDRESS", "SET_BTC_ADDRESS")},
-    "ETH": {"label": "Ethereum", "address": os.environ.get("ETH_ADDRESS", "SET_ETH_ADDRESS")},
+    "USDT_BEP20": {"label": "USDT (BEP20)", "network": "BNB Smart Chain",
+                   "address": os.environ.get("USDT_BEP20_ADDRESS", "SET_USDT_BEP20_ADDRESS")},
+    "USDT_TRC20": {"label": "USDT (TRC20)", "network": "TRON",
+                   "address": os.environ.get("USDT_TRC20_ADDRESS", "SET_USDT_TRC20_ADDRESS")},
+    "USDT_ERC20": {"label": "USDT (ERC20)", "network": "Ethereum",
+                   "address": os.environ.get("USDT_ERC20_ADDRESS", "SET_USDT_ERC20_ADDRESS")},
+    "BTC": {"label": "Bitcoin", "network": "Bitcoin",
+            "address": os.environ.get("BTC_ADDRESS", "SET_BTC_ADDRESS")},
+    "ETH": {"label": "Ethereum", "network": "Ethereum",
+            "address": os.environ.get("ETH_ADDRESS", "SET_ETH_ADDRESS")},
 }
 
 

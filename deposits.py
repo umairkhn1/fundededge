@@ -15,6 +15,13 @@ import urllib.request
 from datetime import datetime, timezone
 
 TRONGRID = "https://api.trongrid.io"
+ETHERSCAN_V2 = "https://api.etherscan.io/v2/api"
+
+# USDT contracts. Decimals differ by chain: 18 on BNB Smart Chain, 6 elsewhere.
+EVM_USDT = {
+    "USDT_BEP20": {"chain_id": 56, "contract": "0x55d398326f99059fF775485246999027B3197955", "decimals": 18},
+    "USDT_ERC20": {"chain_id": 1, "contract": "0xdAC17F958D2ee523a2206206994597C13D831ec7", "decimals": 6},
+}
 BLOCKSTREAM = "https://blockstream.info/api"
 USDT_TRC20 = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
 TOLERANCE = 0.03  # 3% of the order value
@@ -68,6 +75,42 @@ def trc20_incoming(address: str, since_ms: int = 0) -> list[dict]:
     return out
 
 
+def evm_usdt_incoming(asset: str, address: str, since_ms: int = 0) -> list[dict]:
+    """Incoming USDT transfers on BNB Smart Chain or Ethereum via Etherscan V2.
+
+    Needs a free ETHERSCAN_API_KEY; one key covers both chains.
+    """
+    meta = EVM_USDT.get(asset)
+    key = os.environ.get("ETHERSCAN_API_KEY")
+    if not meta or not key or not address or address.startswith("SET_"):
+        return []
+    query = urllib.parse.urlencode({
+        "chainid": meta["chain_id"], "module": "account", "action": "tokentx",
+        "contractaddress": meta["contract"], "address": address,
+        "page": 1, "offset": 100, "sort": "desc", "apikey": key,
+    })
+    data = _get(f"{ETHERSCAN_V2}?{query}")
+    if not isinstance(data, dict) or not isinstance(data.get("result"), list):
+        return []
+    out = []
+    for item in data["result"]:
+        try:
+            if item.get("to", "").lower() != address.lower():
+                continue
+            stamp = int(item.get("timeStamp", 0)) * 1000
+            if stamp and stamp < since_ms:
+                continue
+            out.append({
+                "txid": item.get("hash", ""),
+                "amount": float(item["value"]) / (10 ** meta["decimals"]),
+                "timestamp": stamp,
+                "asset": "USDT",
+            })
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
 def btc_incoming(address: str) -> list[dict]:
     """Incoming BTC outputs to `address` from the last 25 transactions."""
     if not address or address.startswith("SET_"):
@@ -90,8 +133,10 @@ def btc_incoming(address: str) -> list[dict]:
 
 
 def find_transfers(order) -> list[dict]:
-    if order.asset in ("USDT_TRC20", "USDT_ERC20"):
+    if order.asset == "USDT_TRC20":
         return trc20_incoming(order.address, _ts(order.created_at))
+    if order.asset in EVM_USDT:
+        return evm_usdt_incoming(order.asset, order.address, _ts(order.created_at))
     if order.asset == "BTC":
         return btc_incoming(order.address)
     return []
@@ -102,7 +147,7 @@ def match_order(order, transfers: list[dict], used_txids: set[str]) -> dict | No
     for t in transfers:
         if t["txid"] in used_txids:
             continue
-        if order.asset in ("USDT_TRC20", "USDT_ERC20"):
+        if order.asset in ("USDT_TRC20", "USDT_ERC20", "USDT_BEP20"):
             if abs(t["amount"] - order.amount_usd) <= order.amount_usd * TOLERANCE:
                 return t
         else:

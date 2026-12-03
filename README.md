@@ -81,11 +81,16 @@ The client's model is supported out of the box:
 Set the wallets in the environment, never in code:
 
 ```bash
+export USDT_BEP20_ADDRESS=...   # Trust Wallet "Receive" defaults to BNB Smart Chain
 export USDT_TRC20_ADDRESS=...
 export USDT_ERC20_ADDRESS=...
 export BTC_ADDRESS=...
 export ETH_ADDRESS=...
 ```
+
+A Trust Wallet BEP20 address is the same EVM address as its Ethereum one, so a
+wrong-network send between BEP20 and ERC20 is still visible and recoverable in the
+wallet. TRC20 is a different chain entirely: USDT sent there by mistake is gone.
 
 ### Seeing that someone paid
 
@@ -98,6 +103,9 @@ The app watches the chain, it does not guess from the trader's word.
   detection happens without anyone clicking. Hobby plans only allow daily crons.
 - **Locally** run `python watcher.py` to poll every 60 seconds.
 - **Telegram alert** on every detection: set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+- `ETHERSCAN_API_KEY` (free) is required for USDT BEP20 and ERC20 detection; one key
+  covers both chains. BNB Chain USDT uses 18 decimals, Ethereum USDT uses 6, which the
+  parser handles.
 - `TRONGRID_API_KEY` is optional but avoids TronGrid rate limits. `CRON_SECRET` locks
   the cron route so only Vercel can call it.
 
