@@ -76,7 +76,7 @@ class Order(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
     plan_id = db.Column(db.Integer, db.ForeignKey("plans.id"), nullable=False)
-    amount_usd = db.Column(db.Integer, nullable=False)
+    amount_usd = db.Column(db.Float, nullable=False)
     asset = db.Column(db.String(20), nullable=False, default="USDT_TRC20")
     address = db.Column(db.String(120), nullable=False)
     reference = db.Column(db.String(20), unique=True, nullable=False, index=True)

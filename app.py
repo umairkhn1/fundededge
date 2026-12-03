@@ -182,6 +182,22 @@ def create_app(db_uri: str | None = None) -> Flask:
         flash("Trade logged.", "ok")
         return redirect(url_for("dashboard", account=account.id))
 
+    def unique_amount(base: float, asset: str) -> float:
+        """Crypto transfers carry no memo, so each order gets its own cents.
+
+        A $99 order becomes $99.05, the next $99.10, and so on. That is how a
+        deposit is tied to a person without per-order deposit addresses.
+        """
+        if asset == "BTC" or asset == "ETH":
+            return round(float(base), 2)
+        taken = {round(o.amount_usd, 2) for o in
+                 Order.query.filter(Order.status.in_(("pending", "detected"))).all()}
+        for cents in range(5, 100, 5):
+            candidate = round(base + cents / 100, 2)
+            if candidate not in taken:
+                return candidate
+        return round(float(base), 2)
+
     def new_reference():
         alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         while True:
@@ -213,7 +229,8 @@ def create_app(db_uri: str | None = None) -> Flask:
         if asset not in CRYPTO_ASSETS:
             flash("Pick a supported asset.", "error")
             return redirect(url_for("checkout", plan_id=plan.id))
-        order = Order(user_id=current_user().id, plan_id=plan.id, amount_usd=plan.price_usd,
+        order = Order(user_id=current_user().id, plan_id=plan.id,
+                      amount_usd=unique_amount(plan.price_usd, asset),
                       asset=asset, address=CRYPTO_ASSETS[asset]["address"], reference=new_reference(),
                       expires_at=datetime.now(timezone.utc) + timedelta(minutes=ORDER_TTL_MINUTES))
         db.session.add(order)

@@ -21,7 +21,7 @@
         <code id="ref">{{ order.reference }}</code>
         <button class="btn tiny ghost" type="button" onclick="navigator.clipboard.writeText(document.getElementById('ref').textContent)">Copy</button>
       </div>
-      <p class="muted small">Send exactly ${{ order.amount_usd }} worth of {{ asset.label or order.asset }}. {% if expired %}This order has expired, ask ops to reissue it.{% else %}Order expires in <span id="countdown"></span>.{% endif %}</p>
+      <p class="muted small">Send exactly <strong>${{ "%.2f"|format(order.amount_usd) }}</strong> worth of {{ asset.label or order.asset }}. The cents in that amount are unique to your order, so do not round it. {% if expired %}This order has expired, ask ops to reissue it.{% else %}Order expires in <span id="countdown"></span>.{% endif %}</p>
 
       <form method="post" action="{{ url_for('submit_tx', order_id=order.id) }}" class="form compact">
         <label>Transaction hash (optional)<input name="tx_hash" value="{{ order.tx_hash }}" placeholder="0x… or TRON txid"></label>

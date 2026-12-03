@@ -24,7 +24,7 @@ EVM_USDT = {
 }
 BLOCKSTREAM = "https://blockstream.info/api"
 USDT_TRC20 = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
-TOLERANCE = 0.03  # 3% of the order value
+TOLERANCE = 0.02  # cents-level slack; order amounts are made unique at checkout
 
 
 def _get(url: str, timeout: int = 20) -> dict | list | None:
@@ -148,7 +148,7 @@ def match_order(order, transfers: list[dict], used_txids: set[str]) -> dict | No
         if t["txid"] in used_txids:
             continue
         if order.asset in ("USDT_TRC20", "USDT_ERC20", "USDT_BEP20"):
-            if abs(t["amount"] - order.amount_usd) <= order.amount_usd * TOLERANCE:
+            if abs(t["amount"] - order.amount_usd) <= TOLERANCE:
                 return t
         else:
             return t  # volatile asset: flag for a human

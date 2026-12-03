@@ -18,8 +18,11 @@ def test_exact_stablecoin_amount_matches():
 
 
 def test_amount_within_tolerance_matches():
-    near = 99 * (1 + TOLERANCE) - 0.01
-    assert match_order(order(), [transfer(amount=near)], set()) is not None
+    assert match_order(order(), [transfer(amount=99 + TOLERANCE)], set()) is not None
+
+
+def test_few_cents_off_does_not_match():
+    assert match_order(order(), [transfer(amount=99.10)], set()) is None
 
 
 def test_wrong_amount_does_not_match():
