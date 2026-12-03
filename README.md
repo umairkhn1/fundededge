@@ -24,13 +24,17 @@ Tests: `python -m pytest -q`
 
 ## Deploy on Vercel (test deployment)
 
-The repo is Vercel-ready: `api/index.py` is the WSGI entrypoint and `vercel.json`
-rewrites every route to it while bundling `templates/` and `static/`.
+Vercel detects the Flask app at `app.py` natively, so every path is routed to it
+with no rewrite rules. Assets live in `public/static/`, which Vercel serves from the
+CDN and Flask serves locally from the same folder.
 
 1. vercel.com, Add New, Project, import `umairkhn1/fundededge`.
-2. Framework preset: **Other**. No build command, no output directory.
+2. Framework preset: **Flask** (or leave it on auto-detect).
 3. Environment variable: `SECRET_KEY` = any long random string.
 4. Deploy.
+
+Do not add a catch-all rewrite to `api/index`: it replaces the request path, so Flask
+receives `/api/index` and answers 404 on every page.
 
 What to expect on Vercel: the SQLite file and uploads live in `/tmp`, so the demo
 data reseeds on every cold start and uploaded documents disappear. That is fine for

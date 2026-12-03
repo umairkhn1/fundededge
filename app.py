@@ -32,7 +32,9 @@ CRYPTO_ASSETS = {
 
 
 def create_app(db_uri: str | None = None) -> Flask:
-    app = Flask(__name__)
+    # public/static is served by Vercel's CDN in production and by Flask locally,
+    # so there is one copy of the assets either way.
+    app = Flask(__name__, static_folder="public/static", static_url_path="/static")
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
     app.config["SQLALCHEMY_DATABASE_URI"] = db_uri or os.environ.get("DATABASE_URL") or DEFAULT_DB_URI
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
