@@ -27,7 +27,7 @@ CRYPTO_ASSETS = {
     "USDT_BEP20": {"label": "USDT (BEP20)", "network": "BNB Smart Chain",
                    "address": os.environ.get("USDT_BEP20_ADDRESS", "SET_USDT_BEP20_ADDRESS")},
     "USDT_TRC20": {"label": "USDT (TRC20)", "network": "TRON",
-                   "address": os.environ.get("USDT_TRC20_ADDRESS", "SET_USDT_TRC20_ADDRESS")},
+                   "address": os.environ.get("USDT_TRC20_ADDRESS", "TMTyyuZU1huPcAxMPREnu6VJbq3Lo7cnYu")},
     "USDT_ERC20": {"label": "USDT (ERC20)", "network": "Ethereum",
                    "address": os.environ.get("USDT_ERC20_ADDRESS", "SET_USDT_ERC20_ADDRESS")},
     "BTC": {"label": "Bitcoin", "network": "Bitcoin",
