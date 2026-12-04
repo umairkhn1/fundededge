@@ -9,6 +9,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>
+  // Browsers restore the previous scroll position on reload, which reopened the site
+  // halfway down the page. Start at the top unless a section was actually linked.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) {
+    addEventListener('load', function () { window.scrollTo(0, 0); });
+    addEventListener('pageshow', function (e) { if (e.persisted) window.scrollTo(0, 0); });
+  }
+</script>
 </head>
 <body>
 {% include "_promo.html" %}

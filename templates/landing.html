@@ -100,7 +100,10 @@
       <a class="btn ghost" href="{{ url_for('signup') }}" style="margin-top:1.6rem">Open your client area</a>
     </div>
     <figure class="shot" style="margin:0">
-      <img src="{{ url_for('static', filename='img/client-area.jpg') }}" alt="FundedEdge client area: account balance, equity curve and objective meters" loading="lazy" width="1440" height="1180">
+      <picture>
+            <source media="(max-width:760px)" srcset="{{ url_for('static', filename='img/client-area-mobile.jpg') }}">
+            <img src="{{ url_for('static', filename='img/client-area.jpg') }}" alt="FundedEdge client area: account balance, equity curve and objective meters" loading="lazy">
+          </picture>
     </figure>
   </div>
 </section>
