@@ -59,6 +59,10 @@ def create_app(db_uri: str | None = None) -> Flask:
     if uri.startswith("postgres://"):
         uri = "postgresql://" + uri[len("postgres://"):]
     app.config["SQLALCHEMY_DATABASE_URI"] = uri
+    if SERVERLESS and not os.environ.get("DATABASE_URL"):
+        app.logger.warning(
+            "No DATABASE_URL: SQLite is running from /tmp, so accounts, orders and "
+            "deposits are wiped on every cold start. Attach Postgres before launch.")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
     os.makedirs(UPLOAD_DIR, exist_ok=True)
