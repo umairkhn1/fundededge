@@ -29,6 +29,12 @@ class Rules:
     consistency_pct: float = 0.40
 
 
+def position_pnl(side: str, entry: float, exit_price: float, quantity: float) -> float:
+    """Realised P&L on a closed position, in account currency, to the cent."""
+    direction = 1 if side == "buy" else -1
+    return round((float(exit_price) - float(entry)) * float(quantity) * direction, 2)
+
+
 def daily_pnl(trades: Iterable[TradeLike]) -> dict[date, float]:
     days: dict[date, float] = defaultdict(float)
     for t in trades:

@@ -557,3 +557,70 @@ th:last-child,td:last-child{padding-right:0}
 
 /* anchored sections must clear the sticky nav */
 [id]{scroll-margin-top:calc(var(--nav-h) + 14px)}
+
+/* ---------- terminal ---------- */
+.terminal{display:grid; gap:1rem; padding:1.15rem}
+.term-head{display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap}
+.term-head h3{margin:0}
+.term-tools{display:flex; align-items:center; gap:.75rem; flex-wrap:wrap}
+.live-dot{display:inline-flex; align-items:center; gap:.4rem; font-size:.7rem; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted)}
+.live-dot::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--faint)}
+.live-dot.on{color:var(--green)}
+.live-dot.on::before{background:var(--green); box-shadow:0 0 0 3px rgba(0,201,81,.18)}
+.live-dot.off{color:var(--orange)}
+.live-dot.off::before{background:var(--orange)}
+.tf{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.tf button{background:transparent; border:0; color:var(--muted); font:600 .74rem/1 var(--font);
+  padding:7px 11px; cursor:pointer}
+.tf button.on{background:var(--brand-soft); color:#fff}
+.tf button + button{border-left:1px solid var(--line)}
+.term-grid{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:1rem; align-items:start}
+.term-chart{min-width:0; border:1px solid var(--line); border-radius:12px; background:#0b0b0e; padding:.7rem .7rem .15rem}
+.term-symbol{display:flex; align-items:baseline; gap:.7rem; padding:.15rem .15rem .45rem; flex-wrap:wrap}
+.term-symbol select{background:transparent; border:0; color:#fff; font:600 .95rem var(--font); padding:0; cursor:pointer}
+.term-symbol select option{background:#101014; color:#fff}
+.term-price{font-size:1.15rem; font-weight:600; font-variant-numeric:tabular-nums}
+.term-change{font-size:.8rem; font-weight:500; color:var(--muted); font-variant-numeric:tabular-nums}
+.term-change.up{color:var(--green)}
+.term-change.down{color:var(--red)}
+#chart{height:400px; width:100%}
+.term-panel{display:grid; gap:1rem; border:1px solid var(--line); border-radius:12px;
+  background:var(--surface-2); padding:.9rem}
+.term-label{display:block; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:.5rem}
+.size-row{display:flex; align-items:center; gap:.4rem; border:1px solid var(--line-2);
+  border-radius:10px; padding:.5rem .7rem; background:#0b0b0e}
+.size-row span{color:var(--muted)}
+.size-row input{flex:1; min-width:0; background:transparent; border:0; color:#fff;
+  font:600 1rem var(--font); font-variant-numeric:tabular-nums}
+.size-row input:focus{outline:none}
+.chips{display:flex; gap:.35rem; margin:.55rem 0 .85rem; flex-wrap:wrap}
+.chips button{flex:1 1 0; min-width:54px; border:1px solid var(--line); background:transparent;
+  color:var(--text-2); border-radius:8px; padding:6px 0; font:600 .78rem var(--font); cursor:pointer;
+  transition:border-color .15s ease, background .15s ease, color .15s ease}
+.chips button.on,.chips button:hover{border-color:rgba(7,129,254,.5); color:#fff; background:var(--brand-soft)}
+.term-actions{display:grid; grid-template-columns:1fr 1fr; gap:.5rem}
+.btn.buy{background:var(--green); color:#04240f; box-shadow:none; border-color:transparent}
+.btn.sell{background:var(--red); color:#2a0507; box-shadow:none; border-color:transparent}
+.positions{display:grid; gap:.5rem; border-top:1px solid var(--line); padding-top:.85rem}
+.positions ul{list-style:none; margin:0; padding:0; display:grid; gap:.45rem}
+.positions li{display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+  background:#0b0b0e; border:1px solid var(--line); border-radius:9px; padding:.5rem .6rem}
+.pos-main{display:grid; gap:.1rem; min-width:0}
+.pos-main b{display:flex; align-items:center; gap:.4rem; font-size:.85rem}
+.side{font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; padding:1px 5px; border-radius:4px}
+.side.buy{background:var(--green-soft); color:var(--green)}
+.side.sell{background:var(--red-soft); color:#ff7b81}
+.pos-pnl{display:flex; align-items:center; gap:.5rem}
+.pnl{font-size:.85rem; font-variant-numeric:tabular-nums}
+.pnl.up{color:var(--green)}
+.pnl.down{color:var(--red)}
+.manual summary{cursor:pointer; color:var(--brand-hi); font-size:.85rem; font-weight:600; padding:.2rem 0}
+@media (max-width:1000px){ .term-grid{grid-template-columns:1fr} }
+@media (max-width:560px){
+  .terminal{padding:.85rem}
+  #chart{height:290px}
+  .term-actions .btn{height:44px}
+  .positions li{flex-wrap:wrap}
+}

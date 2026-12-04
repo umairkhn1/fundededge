@@ -191,6 +191,92 @@
     </div>
     {% endif %}
 
+    <section class="card terminal" id="terminal"
+             data-symbols='{{ markets|tojson }}'>
+      <div class="term-head">
+        <div>
+          <h3>Terminal</h3>
+          <p class="muted small" style="margin:.15rem 0 0">Live market data. Fills are booked against this account and score on the objectives.</p>
+        </div>
+        <div class="term-tools">
+          <span class="live-dot" id="feedState">Connecting</span>
+          <div class="tf" id="timeframes">
+            <button type="button" data-tf="1m">1m</button>
+            <button type="button" data-tf="5m">5m</button>
+            <button type="button" data-tf="15m" class="on">15m</button>
+            <button type="button" data-tf="1h">1h</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="term-grid">
+        <div class="term-chart">
+          <div class="term-symbol">
+            <select id="symbolPick" aria-label="Market">
+              {% for key, meta in markets.items() %}
+              <option value="{{ key }}">{{ meta.label }}</option>
+              {% endfor %}
+            </select>
+            <span class="term-price" id="lastPrice">—</span>
+            <span class="term-change" id="priceChange"></span>
+          </div>
+          <div id="chart"></div>
+        </div>
+
+        <aside class="term-panel">
+          {% if account.status == 'failed' %}
+          <p class="muted small">This account hit a limit and no longer accepts new positions. Open positions can still be closed.</p>
+          {% else %}
+          <form method="post" action="{{ url_for('open_position', account_id=account.id) }}" id="orderForm">
+            <input type="hidden" name="symbol" id="formSymbol" value="{{ markets|list|first }}">
+            <input type="hidden" name="price" id="formPrice" value="">
+            <label class="term-label" for="sizeInput">Order size (USD)</label>
+            <div class="size-row">
+              <span>$</span>
+              <input id="sizeInput" name="size" type="number" min="10" step="10" value="1000" inputmode="decimal">
+            </div>
+            <div class="chips" id="sizeChips">
+              <button type="button" data-size="500">500</button>
+              <button type="button" data-size="1000" class="on">1,000</button>
+              <button type="button" data-size="2500">2,500</button>
+              <button type="button" data-size="5000">5,000</button>
+            </div>
+            <div class="term-actions">
+              <button class="btn buy" type="submit" name="side" value="buy">Buy</button>
+              <button class="btn sell" type="submit" name="side" value="sell">Sell</button>
+            </div>
+            <p class="muted small" style="margin:.6rem 0 0">Filled at the market price when the order reaches the server.</p>
+          </form>
+          {% endif %}
+
+          <div class="positions">
+            <div class="term-label">Open positions</div>
+            {% if positions %}
+            <ul id="openList">
+              {% for p in positions %}
+              <li data-symbol="{{ p.symbol }}" data-side="{{ p.side }}" data-qty="{{ p.quantity }}" data-entry="{{ p.entry_price }}">
+                <div class="pos-main">
+                  <b>{{ p.symbol|replace('USDT','') }}<span class="side {{ p.side }}">{{ p.side }}</span></b>
+                  <span class="muted small">{{ "{:,.6f}".format(p.quantity) }} @ ${{ "{:,.2f}".format(p.entry_price) }}</span>
+                </div>
+                <div class="pos-pnl">
+                  <b class="pnl">—</b>
+                  <form method="post" action="{{ url_for('close_position', position_id=p.id) }}">
+                    <input type="hidden" name="price" class="close-price" value="">
+                    <button class="btn ghost tiny" type="submit">Close</button>
+                  </form>
+                </div>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted small" id="noPositions">Nothing open. Size an order and buy or sell.</p>
+            {% endif %}
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <section id="resources" style="display:grid;gap:.4rem">
       <h2 style="font-size:1.25rem;margin-top:.4rem">Playbooks</h2>
       <p class="muted small" style="margin:0 0 .7rem">Three short reads the desk sends every new trader. Open one before your next session.</p>
@@ -233,8 +319,10 @@
 
     <div class="grid two">
       <div class="card">
-        <h3>Log a closed position</h3>
-        <p class="muted small">Every entry updates your objectives and equity curve immediately.</p>
+        <h3>External fill</h3>
+        <p class="muted small">Trades taken on another platform can be recorded here. They score on the objectives the same way.</p>
+        <details class="manual">
+          <summary>Record a closed trade</summary>
         <form method="post" action="{{ url_for('add_trade', account_id=account.id) }}" class="form compact">
           <label>Symbol<input name="symbol" value="EURUSD" required></label>
           <label>Side
@@ -245,6 +333,7 @@
           <label>Date<input name="day" type="date" value="{{ now }}" required></label>
           <button class="btn full" type="submit">Add trade</button>
         </form>
+        </details>
       </div>
       <div class="card" id="payout">
         <h3>Payout</h3>
@@ -303,5 +392,7 @@
     {% endif %}
   </main>
 </div>
+<script src="{{ url_for('static', filename='vendor/lightweight-charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/terminal.js') }}"></script>
 </body>
 </html>

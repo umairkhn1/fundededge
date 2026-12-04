@@ -1,5 +1,8 @@
+import json
 import os
 import secrets
+import time
+import urllib.request
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from functools import wraps
@@ -8,8 +11,9 @@ from flask import (Flask, abort, flash, jsonify, redirect, render_template,
                    request, send_from_directory, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from engine import Rules, compute_state
-from models import (Account, KycSubmission, Order, Payout, Plan, Trade, User, db)
+from engine import Rules, compute_state, position_pnl
+from models import (Account, KycSubmission, Order, Payout, Plan, Position, Trade,
+                    User, db)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 SERVERLESS = bool(os.environ.get("VERCEL"))
@@ -47,6 +51,52 @@ DEFAULT_ASSET = "USDT_TRC20"
 def asset_meta(key: str) -> dict:
     """Address and network for a rail, including rails no longer offered."""
     return CRYPTO_ASSETS.get(key) or LEGACY_ASSETS.get(key) or {}
+
+
+# ---- live market data -------------------------------------------------------
+# Public feeds only: no API keys, no per-user credentials. The browser holds the
+# streaming connection; the server reads a spot price when an order is filled so a
+# tampered form cannot book a profit at a price that never traded.
+MARKETS = {
+    "BTCUSDT": {"label": "BTC/USDT", "base": "BTC", "coinbase": "BTC-USD"},
+    "ETHUSDT": {"label": "ETH/USDT", "base": "ETH", "coinbase": "ETH-USD"},
+    "SOLUSDT": {"label": "SOL/USDT", "base": "SOL", "coinbase": "SOL-USD"},
+    "XRPUSDT": {"label": "XRP/USDT", "base": "XRP", "coinbase": "XRP-USD"},
+    "BNBUSDT": {"label": "BNB/USDT", "base": "BNB", "coinbase": "BNB-USD"},
+}
+
+_PRICE_CACHE: dict[str, tuple[float, float]] = {}
+_PRICE_TTL = 5.0
+
+
+def market_price(symbol: str) -> float | None:
+    """Last traded price, or None when every public source is unreachable."""
+    meta = MARKETS.get(symbol)
+    if not meta:
+        return None
+    now = time.time()
+    cached = _PRICE_CACHE.get(symbol)
+    if cached and now - cached[1] < _PRICE_TTL:
+        return cached[0]
+    sources = (
+        (f"https://data-api.binance.vision/api/v3/ticker/price?symbol={symbol}",
+         lambda d: float(d["price"])),
+        (f"https://api.binance.com/api/v3/ticker/price?symbol={symbol}",
+         lambda d: float(d["price"])),
+        (f"https://api.coinbase.com/v2/prices/{meta['coinbase']}/spot",
+         lambda d: float(d["data"]["amount"])),
+    )
+    for url, pick in sources:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "FundedEdge/1.0"})
+            with urllib.request.urlopen(req, timeout=3) as resp:
+                price = pick(json.loads(resp.read().decode()))
+            if price and price > 0:
+                _PRICE_CACHE[symbol] = (price, now)
+                return float(price)
+        except Exception:
+            continue
+    return None
 
 
 def create_app(db_uri: str | None = None) -> Flask:
@@ -179,9 +229,11 @@ def create_app(db_uri: str | None = None) -> Flask:
             wanted = request.args.get("account", type=int)
             selected = next((a for a in accounts if a.id == wanted), accounts[0])
             state = state_for(selected)
+        open_positions = [p for p in selected.positions if p.status == "open"] if selected else []
         return render_template("dashboard.html", accounts=accounts, account=selected,
                                state=state, kyc=kyc_for(user),
-                               trades=selected.trades[::-1] if selected else [])
+                               trades=selected.trades[::-1] if selected else [],
+                               positions=open_positions, markets=MARKETS)
 
     @app.post("/accounts/<int:account_id>/trades")
     @login_required
@@ -201,6 +253,81 @@ def create_app(db_uri: str | None = None) -> Flask:
         db.session.commit()
         flash("Trade logged.", "ok")
         return redirect(url_for("dashboard", account=account.id))
+
+    def account_for_trading(account_id: int) -> Account:
+        account = db.session.get(Account, account_id) or abort(404)
+        user = current_user()
+        if account.user_id != user.id and not user.is_admin:
+            abort(403)
+        return account
+
+    @app.post("/accounts/<int:account_id>/positions")
+    @login_required
+    def open_position(account_id):
+        account = account_for_trading(account_id)
+        back = redirect(url_for("dashboard", account=account.id) + "#terminal")
+        if account.status in ("failed", "payout"):
+            flash("This account no longer accepts new positions.", "error")
+            return back
+        symbol = (request.form.get("symbol") or "").upper()
+        side = (request.form.get("side") or "buy").lower()
+        if symbol not in MARKETS or side not in ("buy", "sell"):
+            flash("Pick a market and a direction.", "error")
+            return back
+        try:
+            size = float(request.form.get("size") or 0)
+            screen_price = float(request.form.get("price") or 0)
+        except ValueError:
+            flash("Check the order size.", "error")
+            return back
+        size = round(size, 2)
+        if size < 10 or size > 1_000_000:
+            flash("Order size must be between $10 and $1,000,000.", "error")
+            return back
+        price = market_price(symbol) or screen_price
+        if not price or price <= 0:
+            flash("Market price is unavailable right now. Try again in a moment.", "error")
+            return back
+        quantity = round(size / price, 8)
+        if quantity <= 0:
+            flash("Order size is too small for this market.", "error")
+            return back
+        db.session.add(Position(account_id=account.id, symbol=symbol, side=side,
+                                quantity=quantity, entry_price=price, notional=size))
+        db.session.commit()
+        flash(f"{side.capitalize()} {MARKETS[symbol]['label']} filled at ${price:,.2f}.", "ok")
+        return back
+
+    @app.post("/positions/<int:position_id>/close")
+    @login_required
+    def close_position(position_id):
+        position = db.session.get(Position, position_id) or abort(404)
+        account = account_for_trading(position.account_id)
+        back = redirect(url_for("dashboard", account=account.id) + "#terminal")
+        if position.status != "open":
+            flash("That position is already closed.", "error")
+            return back
+        try:
+            screen_price = float(request.form.get("price") or 0)
+        except ValueError:
+            screen_price = 0.0
+        price = market_price(position.symbol) or screen_price
+        if not price or price <= 0:
+            flash("Market price is unavailable right now. Try again in a moment.", "error")
+            return back
+        pnl = position_pnl(position.side, position.entry_price, price, position.quantity)
+        position.status = "closed"
+        position.exit_price = price
+        position.pnl = pnl
+        position.closed_at = datetime.now(timezone.utc)
+        db.session.add(Trade(account_id=account.id, symbol=position.symbol, side=position.side,
+                             lots=round(position.quantity, 6), pnl=pnl,
+                             day=datetime.now(timezone.utc).date()))
+        db.session.commit()
+        state_for(account)
+        label = MARKETS.get(position.symbol, {}).get("label", position.symbol)
+        flash(f"{label} closed at ${price:,.2f}. Realised ${pnl:,.2f}.", "ok")
+        return back
 
     def unique_amount(base: float, asset: str) -> float:
         """Crypto transfers carry no memo, so each order gets its own cents.

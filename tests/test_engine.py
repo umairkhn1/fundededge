@@ -56,3 +56,16 @@ def test_progress_is_capped_at_one():
     trades = [t(0, 4000), t(1, 100), t(2, 100), t(3, 100)]
     s = compute_state(10_000, trades)
     assert s["target_progress"] == 1.0
+
+
+def test_position_pnl_long_and_short():
+    from engine import position_pnl
+    assert position_pnl("buy", 100.0, 110.0, 2) == 20.0
+    assert position_pnl("sell", 100.0, 110.0, 2) == -20.0
+    assert position_pnl("sell", 100.0, 90.0, 0.5) == 5.0
+    assert position_pnl("buy", 51533.83, 51600.00, 0.0194) == 1.28
+
+
+def test_unknown_market_has_no_price():
+    import app
+    assert app.market_price("DOGEUSD") is None

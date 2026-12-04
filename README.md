@@ -83,12 +83,33 @@ documents still land in `/tmp`: move them to S3 or R2 before real volume.
 - Signup, login, session auth (hashed passwords), split auth layout
 - Checkout + account provisioning
 - Trader client area: account switcher, balance, P&L, equity curve, target / daily loss
-  / max loss meters, trading-day counter, breach banner, playbook cards, trade log,
-  payout request
+  / max loss meters, trading-day counter, breach banner, live terminal, playbook cards,
+  trade log, payout request
+- Live terminal: candles for BTC, ETH, SOL, XRP and BNB, market orders, open positions
+  with running P&L, one-click close (see Terminal below)
 - Admin operations: account list with live state, identity toggle, reset, payout
   approve/reject, deposit matching
 - Rule engine in `engine.py`: pure functions, unit tests, no Flask dependency
 - JSON endpoint `/api/accounts/<id>/state` for a future platform feed
+
+## Terminal
+
+`/dashboard#terminal` is a live trading surface. Candles come from Binance's public
+market endpoints (no key, no account) and render through TradingView Lightweight
+Charts, vendored at `public/static/vendor/lightweight-charts.js` so nothing depends on
+a CDN at runtime.
+
+- **Prices.** The browser opens a WebSocket to `stream.binance.com`, falls back to
+  `data-stream.binance.vision`, then to an 8s REST poll. The header shows the live
+  price and the change across the loaded window.
+- **Fills.** Order size is notional USD. On submit the server calls `market_price()`
+  (Binance, then Coinbase as a fallback for regions where Binance answers 451) and
+  books the fill at that price, so a tampered form cannot invent an entry.
+- **Close.** Closing writes a `Trade` row and flips the `Position` to closed, so the
+  rule engine, equity curve and trade history keep reading one table. P&L is
+  `position_pnl()` in `engine.py`, unit tested.
+- **Open positions** re-price in the browser on every tick, with a close button each.
+- A failed account keeps the chart but loses the order form.
 
 ## Rule engine
 

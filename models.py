@@ -53,6 +53,8 @@ class Account(db.Model):
     plan = db.relationship("Plan")
     trades = db.relationship("Trade", back_populates="account", cascade="all, delete-orphan",
                              order_by="Trade.day")
+    positions = db.relationship("Position", back_populates="account", cascade="all, delete-orphan",
+                                order_by="Position.opened_at")
     payouts = db.relationship("Payout", back_populates="account", cascade="all, delete-orphan")
 
 
@@ -68,6 +70,29 @@ class Trade(db.Model):
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
     account = db.relationship("Account", back_populates="trades")
+
+
+class Position(db.Model):
+    """A live position opened from the terminal.
+
+    Price comes from the public market feed; a closed position becomes a Trade so
+    the rule engine and the equity curve keep reading one table.
+    """
+    __tablename__ = "positions"
+    id = db.Column(db.Integer, primary_key=True)
+    account_id = db.Column(db.Integer, db.ForeignKey("accounts.id"), nullable=False, index=True)
+    symbol = db.Column(db.String(20), nullable=False)
+    side = db.Column(db.String(10), nullable=False, default="buy")
+    quantity = db.Column(db.Float, nullable=False)
+    entry_price = db.Column(db.Float, nullable=False)
+    notional = db.Column(db.Float, nullable=False)
+    status = db.Column(db.String(12), default="open", nullable=False, index=True)
+    opened_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    closed_at = db.Column(db.DateTime)
+    exit_price = db.Column(db.Float)
+    pnl = db.Column(db.Float)
+
+    account = db.relationship("Account", back_populates="positions")
 
 
 class Order(db.Model):
