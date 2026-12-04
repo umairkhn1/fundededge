@@ -27,6 +27,15 @@
   <span>Rules fixed before you start</span>
 </div>
 
+<div class="band">
+  <div class="band-inner">
+    <div><b>$10K – $100K</b><span>Four account sizes</span></div>
+    <div><b>10%</b><span>Profit target, fixed</span></div>
+    <div><b>90%</b><span>Top profit split</span></div>
+    <div><b>14 days</b><span>Payout cycle</span></div>
+  </div>
+</div>
+
 <section id="how" class="section">
   <h2>Three steps to a funded account</h2>
   <p class="section-lede">No phases to repeat, no hidden objectives. The same rules apply from the first trade to your payout.</p>
@@ -46,6 +55,53 @@
       <h3>Get paid</h3>
       <p>Verify your identity once, then keep 80 to 90% of the profit, paid out on a 14-day cycle.</p>
     </article>
+  </div>
+</section>
+
+<section class="section tight">
+  <h2>Built on rules, not on promises</h2>
+  <p class="section-lede">Every number that decides your payout is published, checked and visible before you spend anything.</p>
+  <div class="grid four">
+    <article class="feature">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-3 7.4-7 9-4-1.6-7-4.8-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <h3>Fixed before you pay</h3>
+      <p>Targets and loss limits are set when the account is created. Nothing is re-cut once you are trading.</p>
+    </article>
+    <article class="feature">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/></svg></span>
+      <h3>Checked on every trade</h3>
+      <p>Objectives are recalculated each time a position closes, so a breach is caught on the trade that caused it.</p>
+    </article>
+    <article class="feature">
+      <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span>
+      <h3>Identity verified once</h3>
+      <p>One review at the start, then payouts run without repeating paperwork for every withdrawal.</p>
+    </article>
+    <article class="feature">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="12" rx="2.5"/><path d="M16 12.5h2.5"/></svg></span>
+      <h3>Payouts on a schedule</h3>
+      <p>Requests are processed on a 14-day cycle, with the split for your account size applied in full.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="preview">
+    <div>
+      <p class="eyebrow">The client area</p>
+      <h2>One screen for every number</h2>
+      <p class="muted" style="margin-top:.7rem">Your balance, target, loss limits and payout status update from the same engine that decides whether you pass. No spreadsheets, no guessing where you stand.</p>
+      <ul class="points">
+        <li>Live objective meters: target, daily loss and maximum loss</li>
+        <li>Equity curve built from your own closed trades</li>
+        <li>Trade log with the P&amp;L behind every objective change</li>
+        <li>Payout request and identity status in the same place</li>
+      </ul>
+      <a class="btn ghost" href="{{ url_for('signup') }}" style="margin-top:1.6rem">Open your client area</a>
+    </div>
+    <figure class="shot" style="margin:0">
+      <img src="{{ url_for('static', filename='img/client-area.jpg') }}" alt="FundedEdge client area: account balance, equity curve and objective meters" loading="lazy" width="1440" height="1180">
+    </figure>
   </div>
 </section>
 
@@ -86,6 +142,17 @@
   </div>
 </section>
 
+<section class="section tight">
+  <h2>After you pay</h2>
+  <p class="section-lede">The same four steps run for every account size, from the smallest to the largest.</p>
+  <ol class="flow">
+    <li><b>Pick a size</b><p>Choose an account and pay the one-time fee. Checkout takes a single deposit, no card stored on file.</p></li>
+    <li><b>Get your credentials</b><p>Your account number and platform login appear in the client area as soon as the deposit is matched.</p></li>
+    <li><b>Trade the objectives</b><p>Every closed position updates your target and loss meters in real time.</p></li>
+    <li><b>Request the payout</b><p>Once the target is met and identity is verified, submit the request and it enters the next payout cycle.</p></li>
+  </ol>
+</section>
+
 <section id="faq" class="section">
   <div style="max-width:820px;margin:0 auto">
     <h2>Questions traders ask</h2>
@@ -95,14 +162,15 @@
     <details><summary>How fast are payouts?</summary><p>Payout requests are processed on a 14-day cycle once the evaluation is passed and your identity is verified.</p></details>
     <details><summary>What happens if I breach a rule?</summary><p>The account closes automatically. You can start a new evaluation at any time.</p></details>
     <details><summary>Can I run more than one account?</summary><p>One verified identity per trader. Larger sizes are available on request once you have a payout history.</p></details>
+    <details><summary>How do I pay for the evaluation?</summary><p>Checkout issues a single USDT (TRC20) deposit address with a unique reference and amount. Your account goes live as soon as the transfer is matched.</p></details>
   </div>
 </section>
 
 <section class="section tight">
-  <div class="card" style="display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center;justify-content:space-between;padding:clamp(1.5rem,3vw,2.2rem)">
+  <div class="cta-band">
     <div>
-      <h2 style="font-size:clamp(1.4rem,2.4vw,1.9rem)">Your account is one decision away</h2>
-      <p class="muted" style="margin-top:.4rem">Pick a size, pay once, and start trading the same day.</p>
+      <h2>Your account is one decision away</h2>
+      <p>Pick a size, pay once, and trade the same day.</p>
     </div>
     <a class="btn" href="{{ url_for('signup') }}">Get started</a>
   </div>

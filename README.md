@@ -54,15 +54,32 @@ CDN and Flask serves locally from the same folder.
 Do not add a catch-all rewrite to `api/index`: it replaces the request path, so Flask
 receives `/api/index` and answers 404 on every page.
 
-What to expect on Vercel: the SQLite file and uploads live in `/tmp`, so the starting
-data reseeds on every cold start and uploaded documents disappear. Set `DATABASE_URL`
-to a Postgres instance and move uploads to object storage (S3 or R2) before real
-volume.
+### Attach a database before the site is shown to anyone
+
+Vercel's filesystem is read-only apart from `/tmp`, so the SQLite file lives there.
+`/tmp` is wiped whenever the function goes cold, which is exactly what happens
+overnight: accounts, orders and deposits created in the evening are gone in the
+morning and the trader sees "invalid email or password" on a login that worked.
+
+Two minutes to fix, free tier is enough:
+
+1. neon.com (or supabase.com), create a project, copy the connection string.
+2. Vercel, Project, Settings, Environment Variables: add `DATABASE_URL` with that
+   string (`postgresql://user:pass@host/db?sslmode=require`).
+3. Redeploy. Tables and the starting data are created on first boot; from then on the
+   data survives cold starts and redeploys.
+
+`psycopg2-binary` is already in `requirements.txt` and `postgres://` URLs are
+normalised to `postgresql://` in `app.py`, so no code change is needed. Uploaded KYC
+documents still land in `/tmp`: move them to S3 or R2 before real volume.
 
 ## What is built
 
-- Marketing site: hero (three.js wireframe), trust strip, three steps, pricing pulled
-  from the DB, objectives table, FAQ
+- Marketing site: hero (three.js wireframe), trust strip, numbers band, three steps,
+  four rule guarantees, client-area preview with a live screenshot, pricing pulled from
+  the DB, objectives table, "after you pay" flow, FAQ, closing call to action
+- Header: 44px announcement bar scrolls away, 68px nav pins to the top on every page;
+  on mobile the bar is a single 58px row
 - Signup, login, session auth (hashed passwords), split auth layout
 - Checkout + account provisioning
 - Trader client area: account switcher, balance, P&L, equity curve, target / daily loss
@@ -92,22 +109,23 @@ target reached before the minimum trading days does not pass.
 
 The client's model is supported out of the box:
 
-1. Trader picks a plan and an asset (USDT TRC20/ERC20, BTC, ETH).
+1. Trader picks a plan. Checkout offers one rail: **USDT (TRC20)**. The other rails
+   (BEP20, ERC20, BTC, ETH) are kept in `LEGACY_ASSETS` so older orders still render
+   their address and network, but they are not offered to new buyers.
 2. `/checkout/<plan>/order` creates an `Order` with the plan price, a unique reference
    (`FE-XXXXXX`), the receiving address and a 60 minute expiry.
 3. Trader sends the crypto, optionally pastes the tx hash on the order page.
 4. Ops opens `/admin`, matches the deposit against the reference and amount, and clicks
    **Confirm**. Only then is the account provisioned. `Cancel` voids the order.
 
-Set the wallets in the environment, never in code:
+Set the receiving wallet in the environment, never in code:
 
 ```bash
-export USDT_BEP20_ADDRESS=...   # Trust Wallet "Receive" defaults to BNB Smart Chain
-export USDT_TRC20_ADDRESS=...
-export USDT_ERC20_ADDRESS=...
-export BTC_ADDRESS=...
-export ETH_ADDRESS=...
+export USDT_TRC20_ADDRESS=...   # the only rail offered at checkout
 ```
+
+Legacy rails still read `USDT_BEP20_ADDRESS`, `USDT_ERC20_ADDRESS`, `BTC_ADDRESS` and
+`ETH_ADDRESS` if an old order needs its address rendered.
 
 A Trust Wallet BEP20 address is the same EVM address as its Ethereum one, so a
 wrong-network send between BEP20 and ERC20 is still visible and recoverable in the

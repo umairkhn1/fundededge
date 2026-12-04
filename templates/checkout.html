@@ -3,22 +3,27 @@
 {% block content %}
 <section class="auth">
   <form class="card form" method="post" action="{{ url_for('create_order', plan_id=plan.id) }}">
+    <p class="eyebrow" style="margin-bottom:.4rem">Checkout</p>
     <h2>{{ plan.name }} evaluation</h2>
-    <div class="summary">
+    <p class="muted small" style="margin-top:-.3rem">One payment, one account. No subscription and no renewal.</p>
+
+    <div class="summary" style="margin-top:.6rem">
       <div><span>Account size</span><strong>${{ "{:,}".format(plan.size) }}</strong></div>
       <div><span>Profit target</span><strong>{{ (plan.profit_target_pct * 100)|int }}%</strong></div>
+      <div><span>Daily / max loss</span><strong>{{ (plan.max_daily_loss_pct * 100)|int }}% / {{ (plan.max_total_loss_pct * 100)|int }}%</strong></div>
       <div><span>Profit split</span><strong>{{ plan.profit_split_pct }}%</strong></div>
-      <div><span>Fee</span><strong>${{ plan.price_usd }}</strong></div>
+      <div><span>Amount due</span><strong>${{ plan.price_usd }}</strong></div>
     </div>
-    <label>Pay with
-      <select name="asset">
-        {% for key, meta in assets.items() %}
-        <option value="{{ key }}">{{ meta.label }}</option>
-        {% endfor %}
-      </select>
-    </label>
+
+    <input type="hidden" name="asset" value="USDT_TRC20">
+    <div class="pay-box" style="align-items:center;gap:.75rem">
+      <span class="muted small" style="flex:0 0 auto">Payment method</span>
+      <strong style="flex:1 1 auto">USDT (TRC20)</strong>
+      <span class="badge in_progress">TRON network</span>
+    </div>
+
     <button class="btn full" type="submit">Create deposit order</button>
-    <p class="muted small">You will get a deposit address and a unique reference. Your account goes live once ops matches the deposit, usually within a few hours.</p>
+    <p class="muted small">Next screen shows the deposit address and a unique reference. Your account goes live once the transfer is matched, usually within a few hours.</p>
   </form>
 </section>
 {% endblock %}

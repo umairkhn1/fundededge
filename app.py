@@ -24,8 +24,13 @@ ORDER_TTL_MINUTES = 60
 # One receiving wallet per asset. Set the real addresses in the environment
 # before launch; never hardcode a live address in source control.
 CRYPTO_ASSETS = {
+    # One rail at checkout: USDT on TRON. Everything else stays below so older
+    # orders still render their address and network on the order page.
     "USDT_TRC20": {"label": "USDT (TRC20)", "network": "TRON",
                    "address": os.environ.get("USDT_TRC20_ADDRESS", "TMTyyuZU1huPcAxMPREnu6VJbq3Lo7cnYu")},
+}
+
+LEGACY_ASSETS = {
     "USDT_BEP20": {"label": "USDT (BEP20)", "network": "BNB Smart Chain",
                    "address": os.environ.get("USDT_BEP20_ADDRESS", "SET_USDT_BEP20_ADDRESS")},
     "USDT_ERC20": {"label": "USDT (ERC20)", "network": "Ethereum",
@@ -36,13 +41,24 @@ CRYPTO_ASSETS = {
             "address": os.environ.get("ETH_ADDRESS", "SET_ETH_ADDRESS")},
 }
 
+DEFAULT_ASSET = "USDT_TRC20"
+
+
+def asset_meta(key: str) -> dict:
+    """Address and network for a rail, including rails no longer offered."""
+    return CRYPTO_ASSETS.get(key) or LEGACY_ASSETS.get(key) or {}
+
 
 def create_app(db_uri: str | None = None) -> Flask:
     # public/static is served by Vercel's CDN in production and by Flask locally,
     # so there is one copy of the assets either way.
     app = Flask(__name__, static_folder="public/static", static_url_path="/static")
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
-    app.config["SQLALCHEMY_DATABASE_URI"] = db_uri or os.environ.get("DATABASE_URL") or DEFAULT_DB_URI
+    uri = db_uri or os.environ.get("DATABASE_URL") or DEFAULT_DB_URI
+    # Managed Postgres hands out postgres://, SQLAlchemy wants postgresql://
+    if uri.startswith("postgres://"):
+        uri = "postgresql://" + uri[len("postgres://"):]
+    app.config["SQLALCHEMY_DATABASE_URI"] = uri
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
     os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -219,19 +235,19 @@ def create_app(db_uri: str | None = None) -> Flask:
     @login_required
     def checkout(plan_id):
         plan = db.session.get(Plan, plan_id) or abort(404)
-        return render_template("checkout.html", plan=plan, assets=CRYPTO_ASSETS)
+        return render_template("checkout.html", plan=plan, assets=CRYPTO_ASSETS, asset=asset_meta(DEFAULT_ASSET))
 
     @app.post("/checkout/<int:plan_id>/order")
     @login_required
     def create_order(plan_id):
         plan = db.session.get(Plan, plan_id) or abort(404)
-        asset = request.form.get("asset") or "USDT_TRC20"
+        asset = request.form.get("asset") or DEFAULT_ASSET
         if asset not in CRYPTO_ASSETS:
             flash("Pick a supported asset.", "error")
             return redirect(url_for("checkout", plan_id=plan.id))
         order = Order(user_id=current_user().id, plan_id=plan.id,
                       amount_usd=unique_amount(plan.price_usd, asset),
-                      asset=asset, address=CRYPTO_ASSETS[asset]["address"], reference=new_reference(),
+                      asset=asset, address=asset_meta(asset)["address"], reference=new_reference(),
                       expires_at=datetime.now(timezone.utc) + timedelta(minutes=ORDER_TTL_MINUTES))
         db.session.add(order)
         db.session.commit()
@@ -245,7 +261,7 @@ def create_app(db_uri: str | None = None) -> Flask:
         if order.user_id != user.id and not user.is_admin:
             abort(403)
         expired = order.status == "pending" and order.expires_at.replace(tzinfo=timezone.utc) < datetime.now(timezone.utc)
-        return render_template("order.html", order=order, asset=CRYPTO_ASSETS.get(order.asset, {}),
+        return render_template("order.html", order=order, asset=asset_meta(order.asset),
                                expired=expired)
 
     @app.post("/orders/<int:order_id>/tx")
