@@ -27,6 +27,16 @@ ORDER_TTL_MINUTES = 60
 
 # One receiving wallet per asset. Set the real addresses in the environment
 # before launch; never hardcode a live address in source control.
+# Verified tutorial links shown on the deposit page. Swap the env vars to change them.
+SEND_HELP_VIDEOS = [
+    {"label": "Trust Wallet: sending USDT on TRC20", "lang": "English",
+     "url": os.environ.get("TRUST_WALLET_VIDEO_URL", "https://www.youtube.com/watch?v=obxvtAIbl3M")},
+    {"label": "Binance: withdraw USDT on TRC20", "lang": "English",
+     "url": os.environ.get("BINANCE_VIDEO_URL", "https://www.youtube.com/watch?v=wuSythmoMdE")},
+    {"label": "USDT TRC20 explained in Urdu/Hindi", "lang": "Urdu",
+     "url": os.environ.get("URDU_VIDEO_URL", "https://www.youtube.com/watch?v=PH6eVwateHw")},
+]
+
 CRYPTO_ASSETS = {
     # One rail at checkout: USDT on TRON. Everything else stays below so older
     # orders still render their address and network on the order page.
@@ -393,7 +403,7 @@ def create_app(db_uri: str | None = None) -> Flask:
             abort(403)
         expired = order.status == "pending" and order.expires_at.replace(tzinfo=timezone.utc) < datetime.now(timezone.utc)
         return render_template("order.html", order=order, asset=asset_meta(order.asset),
-                               expired=expired)
+                               expired=expired, videos=SEND_HELP_VIDEOS)
 
     @app.post("/orders/<int:order_id>/tx")
     @login_required

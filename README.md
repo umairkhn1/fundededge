@@ -152,6 +152,17 @@ A Trust Wallet BEP20 address is the same EVM address as its Ethereum one, so a
 wrong-network send between BEP20 and ERC20 is still visible and recoverable in the
 wallet. TRC20 is a different chain entirely: USDT sent there by mistake is gone.
 
+### Sending help on the deposit page
+
+The order page carries a four-step guide plus links to verified tutorials (Trust
+Wallet, Binance, and an Urdu/Hindi walkthrough). Swap them without a code change:
+
+```bash
+export TRUST_WALLET_VIDEO_URL=...
+export BINANCE_VIDEO_URL=...
+export URDU_VIDEO_URL=...
+```
+
 ### Seeing that someone paid
 
 The app watches the chain, it does not guess from the trader's word.

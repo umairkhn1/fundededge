@@ -624,3 +624,12 @@ th:last-child,td:last-child{padding-right:0}
   .term-actions .btn{height:44px}
   .positions li{flex-wrap:wrap}
 }
+
+/* deposit page: how-to-send guide */
+.howto{margin-top:.9rem}
+.steps{margin:.5rem 0 0; padding-left:1.2rem; color:var(--muted); font-size:.88rem; display:grid; gap:.35rem}
+.steps strong{color:var(--text)}
+.video-links{list-style:none; padding:0; margin:.3rem 0 .6rem; display:grid; gap:.3rem; font-size:.88rem}
+.video-links a{color:var(--gold)}
+.video-links a:hover{color:var(--gold-2); text-decoration:underline}
+.video-links a::before{content:"\25B6"; font-size:.7rem; margin-right:.45rem; color:var(--gold)}

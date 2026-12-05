@@ -28,6 +28,23 @@
         <button class="btn full" type="submit">I have sent the payment</button>
       </form>
       <p class="muted small">Accounts are provisioned manually after the deposit confirms on chain. Never send to an address you did not get from this page.</p>
+
+      <details class="howto">
+        <summary>How to send, step by step</summary>
+        <ol class="steps">
+          <li>Open your wallet or exchange and choose <strong>USDT</strong>.</li>
+          <li>Pick the <strong>{{ asset.network or 'TRON (TRC20)' }}</strong> network. A transfer on any other network will not be credited.</li>
+          <li>Paste the deposit address above, then enter the exact amount including the cents.</li>
+          <li>Confirm and wait for the transfer to complete, then paste the transaction hash on this page.</li>
+        </ol>
+        <p class="muted small">Prefer a video walkthrough?</p>
+        <ul class="video-links">
+          {% for v in videos %}
+          <li><a href="{{ v.url }}" target="_blank" rel="noopener noreferrer">{{ v.label }}</a></li>
+          {% endfor %}
+        </ul>
+        <p class="muted small">These guides are made by third parties, not by us. Always double check the network before confirming.</p>
+      </details>
     {% endif %}
   </div>
 </section>
