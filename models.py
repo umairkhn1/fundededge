@@ -107,6 +107,7 @@ class Order(db.Model):
     reference = db.Column(db.String(20), unique=True, nullable=False, index=True)
     status = db.Column(db.String(20), default="pending", nullable=False)
     tx_hash = db.Column(db.String(160), default="")
+    submitted_at = db.Column(db.DateTime)   # trader pressed "I have sent the payment"
     detected_tx = db.Column(db.String(160), default="")
     detected_amount = db.Column(db.Float, default=0.0)
     detected_at = db.Column(db.DateTime)

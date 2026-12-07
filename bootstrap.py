@@ -1,6 +1,7 @@
 """Schema creation and first-run seeding, shared by the CLI and serverless cold starts."""
 from datetime import date, datetime, timedelta, timezone
 
+from sqlalchemy import text
 from werkzeug.security import generate_password_hash
 
 from models import Account, Order, Plan, Trade, User, db
@@ -29,11 +30,22 @@ DEFAULT_USERS = [
 ]
 
 
+def _ensure_columns():
+    """create_all never alters an existing table, so add late columns by hand."""
+    for sql in ("ALTER TABLE orders ADD COLUMN submitted_at TIMESTAMP",):
+        try:
+            db.session.execute(text(sql))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+
+
 def seed_data(reset: bool = False) -> bool:
     """Create tables and, when empty, the plan set plus the first trader profile."""
     if reset:
         db.drop_all()
     db.create_all()
+    _ensure_columns()
     if Plan.query.count():
         return False
 

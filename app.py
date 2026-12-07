@@ -109,6 +109,53 @@ def market_price(symbol: str) -> float | None:
     return None
 
 
+PKT = timezone(timedelta(hours=5))  # Pakistan keeps no daylight saving
+
+
+def aware(dt):
+    """SQLite hands back naive datetimes; everything stored here is UTC."""
+    if dt is None:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def human_wait(seconds: float) -> str:
+    minutes = int(max(seconds, 0) // 60)
+    if minutes < 1:
+        return "just now"
+    if minutes < 60:
+        return f"{minutes}m"
+    hours, mins = divmod(minutes, 60)
+    if hours < 24:
+        return f"{hours}h {mins:02d}m" if mins else f"{hours}h"
+    days, hrs = divmod(hours, 24)
+    return f"{days}d {hrs}h"
+
+
+def order_timing(order, now=None) -> dict:
+    """When the trader said the money left, and how long they have been waiting since."""
+    now = aware(now) or datetime.now(timezone.utc)
+    created = aware(order.created_at)
+    sent = aware(order.submitted_at) or aware(order.detected_at)
+    closed = aware(order.confirmed_at)
+
+    def stamp(dt):
+        return dt.astimezone(PKT).strftime("%d %b, %H:%M")
+
+    def pack(sent_label, wait, state, label):
+        text = wait if wait == "just now" else f"{wait} {label}"
+        return {"sent": sent_label, "waiting": wait, "text": text, "state": state, "label": label}
+
+    if order.status == "confirmed" and closed:
+        start = sent or created
+        return pack(stamp(start), human_wait((closed - start).total_seconds()), "done", "to settle")
+    if sent:
+        waited = (now - sent).total_seconds()
+        return pack(stamp(sent), human_wait(waited),
+                    "late" if waited > 2 * 3600 else "waiting", "waiting")
+    return pack("", human_wait((now - created).total_seconds()), "idle", "since order")
+
+
 def normalize_db_uri(uri: str) -> str:
     """Managed Postgres hands out postgres:// or postgresql://.
 
@@ -422,7 +469,8 @@ def create_app(db_uri: str | None = None) -> Flask:
             abort(403)
         expired = order.status == "pending" and order.expires_at.replace(tzinfo=timezone.utc) < datetime.now(timezone.utc)
         return render_template("order.html", order=order, asset=asset_meta(order.asset),
-                               expired=expired, videos=SEND_HELP_VIDEOS)
+                               expired=expired, videos=SEND_HELP_VIDEOS,
+                               timing=order_timing(order))
 
     @app.post("/orders/<int:order_id>/tx")
     @login_required
@@ -431,6 +479,8 @@ def create_app(db_uri: str | None = None) -> Flask:
         if order.user_id != current_user().id:
             abort(403)
         order.tx_hash = (request.form.get("tx_hash") or "").strip()[:160]
+        if not order.submitted_at:
+            order.submitted_at = datetime.now(timezone.utc)
         db.session.commit()
         flash("Thanks, ops will match your deposit against the reference.", "ok")
         return redirect(url_for("order_detail", order_id=order.id))
@@ -516,7 +566,8 @@ def create_app(db_uri: str | None = None) -> Flask:
         orders = Order.query.order_by(Order.created_at.desc()).all()
         submissions = KycSubmission.query.order_by(KycSubmission.created_at.desc()).all()
         return render_template("admin.html", accounts=accounts, payouts=payouts, orders=orders,
-                               submissions=submissions, states={a.id: state_for(a) for a in accounts})
+                               submissions=submissions, states={a.id: state_for(a) for a in accounts},
+                               timing={o.id: order_timing(o) for o in orders})
 
     @app.post("/admin/orders/<int:order_id>/<action>")
     @admin_required

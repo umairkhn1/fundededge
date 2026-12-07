@@ -27,6 +27,9 @@
         <label>Transaction hash (optional)<input name="tx_hash" value="{{ order.tx_hash }}" placeholder="0x… or TRON txid"></label>
         <button class="btn full" type="submit">I have sent the payment</button>
       </form>
+      {% if timing.sent %}
+      <p class="muted small">Marked as sent {{ timing.sent }} (PKT). Waiting: {{ timing.text }}.</p>
+      {% endif %}
       <p class="muted small">Accounts are provisioned manually after the deposit confirms on chain. Never send to an address you did not get from this page.</p>
 
       <details class="howto">

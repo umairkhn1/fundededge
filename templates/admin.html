@@ -77,7 +77,7 @@
     </div>
     {% if orders %}
     <div class="table-wrap"><table>
-      <thead><tr><th>Ref</th><th>Trader</th><th>Plan</th><th>Amount</th><th>Asset</th><th>Tx hash</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Ref</th><th>Trader</th><th>Plan</th><th>Amount</th><th>Asset</th><th>Sent (PKT) / waiting</th><th>Tx hash</th><th>Status</th><th></th></tr></thead>
       <tbody>
       {% for o in orders %}
         <tr>
@@ -86,6 +86,16 @@
           <td>{{ o.plan.name }}</td>
           <td>${{ o.amount_usd }}</td>
           <td>{{ o.asset }}</td>
+          <td class="small">
+            {% set t = timing[o.id] %}
+            {% if t.sent %}
+              {{ t.sent }}<br>
+              <span class="badge {{ 'passed' if t.state == 'done' else ('detected' if t.state == 'late' else 'in_progress') }}">{{ t.text }}</span>
+            {% else %}
+              <span class="muted">not marked sent</span><br>
+              <span class="muted">{{ t.waiting }} {{ t.label }}</span>
+            {% endif %}
+          </td>
           <td class="small">
             {% if o.detected_tx %}<code>{{ o.detected_tx[:12] }}…</code><br>{{ "%.2f"|format(o.detected_amount) }} {{ o.asset }}
             {% elif o.tx_hash %}{{ o.tx_hash[:14] }}{% if o.tx_hash|length > 14 %}…{% endif %}
