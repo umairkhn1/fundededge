@@ -109,16 +109,35 @@ def market_price(symbol: str) -> float | None:
     return None
 
 
+def normalize_db_uri(uri: str) -> str:
+    """Managed Postgres hands out postgres:// or postgresql://.
+
+    SQLAlchemy 2.1 resolves a bare postgresql:// to the psycopg 3 driver, which is not
+    the one this project ships, so the driver is named explicitly.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if uri.startswith(prefix):
+            return "postgresql+psycopg2://" + uri[len(prefix):]
+    return uri
+
+
 def create_app(db_uri: str | None = None) -> Flask:
     # public/static is served by Vercel's CDN in production and by Flask locally,
     # so there is one copy of the assets either way.
     app = Flask(__name__, static_folder="public/static", static_url_path="/static")
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
-    uri = db_uri or os.environ.get("DATABASE_URL") or DEFAULT_DB_URI
-    # Managed Postgres hands out postgres://, SQLAlchemy wants postgresql://
-    if uri.startswith("postgres://"):
-        uri = "postgresql://" + uri[len("postgres://"):]
+    uri = normalize_db_uri(db_uri or os.environ.get("DATABASE_URL") or DEFAULT_DB_URI)
     app.config["SQLALCHEMY_DATABASE_URI"] = uri
+    if uri.startswith("postgresql"):
+        # Serverless: invocations are short-lived and many, so keep the pool small and
+        # never hand out a connection the platform closed while the function was idle.
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+            "pool_pre_ping": True,
+            "pool_recycle": 240,
+            "pool_size": 2,
+            "max_overflow": 3,
+        }
+    app.logger.info("storage backend: %s", "postgres" if uri.startswith("postgresql") else "sqlite")
     if SERVERLESS and not os.environ.get("DATABASE_URL"):
         app.logger.warning(
             "No DATABASE_URL: SQLite is running from /tmp, so accounts, orders and "
@@ -592,6 +611,14 @@ def create_app(db_uri: str | None = None) -> Flask:
         state = state_for(account)
         state.pop("curve", None)
         return jsonify(state)
+
+    @app.get("/healthz")
+    def healthz():
+        """Storage check: without a managed database the file lives in /tmp and resets."""
+        backend = db.engine.url.get_backend_name()
+        persistent = backend != "sqlite"
+        return jsonify({"status": "ok", "storage": backend, "persistent": persistent,
+                        "users": User.query.count()})
 
     @app.context_processor
     def inject_today():

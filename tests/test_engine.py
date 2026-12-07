@@ -69,3 +69,12 @@ def test_position_pnl_long_and_short():
 def test_unknown_market_has_no_price():
     import app
     assert app.market_price("DOGEUSD") is None
+
+
+def test_managed_postgres_urls_are_driver_qualified():
+    from app import normalize_db_uri
+    assert normalize_db_uri("postgres://u:p@h/db?sslmode=require") == \
+        "postgresql+psycopg2://u:p@h/db?sslmode=require"
+    assert normalize_db_uri("postgresql://u:p@h/db") == "postgresql+psycopg2://u:p@h/db"
+    assert normalize_db_uri("postgresql+psycopg2://u:p@h/db") == "postgresql+psycopg2://u:p@h/db"
+    assert normalize_db_uri("sqlite:////tmp/propfirm.db") == "sqlite:////tmp/propfirm.db"

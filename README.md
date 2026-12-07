@@ -61,17 +61,24 @@ Vercel's filesystem is read-only apart from `/tmp`, so the SQLite file lives the
 overnight: accounts, orders and deposits created in the evening are gone in the
 morning and the trader sees "invalid email or password" on a login that worked.
 
-Two minutes to fix, free tier is enough:
+Two minutes to fix, free tier is enough. Either route works:
 
-1. neon.com (or supabase.com), create a project, copy the connection string.
-2. Vercel, Project, Settings, Environment Variables: add `DATABASE_URL` with that
-   string (`postgresql://user:pass@host/db?sslmode=require`).
-3. Redeploy. Tables and the starting data are created on first boot; from then on the
-   data survives cold starts and redeploys.
+**From the Vercel dashboard.** Project, Storage, Create Database, Postgres (Neon),
+region close to the users, Connect to Project, then Redeploy. Vercel writes
+`DATABASE_URL` into the project itself, so there is nothing to copy.
 
-`psycopg2-binary` is already in `requirements.txt` and `postgres://` URLs are
-normalised to `postgresql://` in `app.py`, so no code change is needed. Uploaded KYC
-documents still land in `/tmp`: move them to S3 or R2 before real volume.
+**From a provider.** neon.com or supabase.com, create a project, copy the connection
+string, then Project, Settings, Environment Variables, add `DATABASE_URL`
+(`postgresql://user:pass@host/db?sslmode=require`), Redeploy.
+
+Check it took: `GET /healthz` returns `{"storage": "postgresql", "persistent": true,
+"users": n}`. While it still says `sqlite`, every cold start wipes the data.
+
+`psycopg2-binary` is in `requirements.txt` and `normalize_db_uri()` rewrites
+`postgres://` and `postgresql://` to `postgresql+psycopg2://`, because SQLAlchemy 2.1
+otherwise reaches for the psycopg 3 driver, which is not installed. Tables and the
+starting data are created on first boot. Uploaded KYC documents still land in `/tmp`:
+move them to S3 or R2 before real volume.
 
 ## What is built
 
