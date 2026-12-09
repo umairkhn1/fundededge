@@ -4,6 +4,7 @@
 <section class="auth">
   <div class="card form">
     <h2>Send ${{ order.amount_usd }} in {{ asset.label or order.asset }}</h2>
+    {% if testnet %}<p class="muted small"><span class="badge in_progress">TESTNET</span> This build is pointed at TRON Nile testnet. Tokens here have no value and are for testing only.</p>{% endif %}
     {% if asset.network %}<p class="muted small">Network: <strong>{{ asset.network }}</strong>. Send only {{ asset.label }} on this network. A transfer on any other chain will not be credited.</p>{% endif %}
     <span class="badge {{ 'passed' if order.status == 'confirmed' else ('failed' if order.status in ('cancelled','expired') else 'in_progress') }}">{{ order.status|upper }}</span>
 

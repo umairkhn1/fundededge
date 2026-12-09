@@ -166,6 +166,17 @@ In `/admin`, a pending order has a **Simulate** button. It marks the order as
 the client from "customer pays" to "account provisioned" in a minute. Confirm then
 provisions the account. Admin only; traders get a 403.
 
+### Testing on the TRON testnet (optional)
+
+Set `TRON_NETWORK=nile` and deposit detection moves to the testnet:
+`nile.trongrid.io` instead of `api.trongrid.io`, and the test USDT contract
+`TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf` (verified TetherToken, 6 decimals). Order pages
+show a TESTNET badge so nobody confuses it with real money.
+
+To use it you need a wallet that can switch networks (TronLink, not Trust Wallet),
+set to Nile, funded from the Nile faucet. Put that address in `USDT_TRC20_ADDRESS`.
+Test tokens have no value and can never reach a mainnet address.
+
 ### Sending help on the deposit page
 
 The order page carries a four-step guide plus links to verified tutorials (Trust

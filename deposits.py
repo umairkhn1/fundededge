@@ -14,7 +14,12 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-TRONGRID = "https://api.trongrid.io"
+# TRON_NETWORK=nile points deposit detection at the testnet (verified:
+# nile.trongrid.io answers, test USDT is TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf
+# with 6 decimals). Test tokens have no value and cannot reach mainnet.
+TRON_NETWORK = (os.environ.get("TRON_NETWORK") or "mainnet").strip().lower()
+IS_TESTNET = TRON_NETWORK == "nile"
+TRONGRID = "https://nile.trongrid.io" if IS_TESTNET else "https://api.trongrid.io"
 ETHERSCAN_V2 = "https://api.etherscan.io/v2/api"
 
 # USDT contracts. Decimals differ by chain: 18 on BNB Smart Chain, 6 elsewhere.
@@ -23,7 +28,9 @@ EVM_USDT = {
     "USDT_ERC20": {"chain_id": 1, "contract": "0xdAC17F958D2ee523a2206206994597C13D831ec7", "decimals": 6},
 }
 BLOCKSTREAM = "https://blockstream.info/api"
-USDT_TRC20 = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+USDT_TRC20 = os.environ.get("TRON_USDT_CONTRACT") or (
+    "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf" if IS_TESTNET
+    else "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t")
 TOLERANCE = 0.02  # cents-level slack; order amounts are made unique at checkout
 
 

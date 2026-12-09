@@ -57,6 +57,9 @@ LEGACY_ASSETS = {
 
 DEFAULT_ASSET = "USDT_TRC20"
 
+# TRON_NETWORK=nile switches the deposit page into a clearly-labelled testnet mode.
+TESTNET = (os.environ.get("TRON_NETWORK") or "mainnet").strip().lower() == "nile"
+
 
 def asset_meta(key: str) -> dict:
     """Address and network for a rail, including rails no longer offered."""
@@ -470,7 +473,7 @@ def create_app(db_uri: str | None = None) -> Flask:
         expired = order.status == "pending" and order.expires_at.replace(tzinfo=timezone.utc) < datetime.now(timezone.utc)
         return render_template("order.html", order=order, asset=asset_meta(order.asset),
                                expired=expired, videos=SEND_HELP_VIDEOS,
-                               timing=order_timing(order))
+                               timing=order_timing(order), testnet=TESTNET)
 
     @app.post("/orders/<int:order_id>/tx")
     @login_required
