@@ -159,6 +159,13 @@ A Trust Wallet BEP20 address is the same EVM address as its Ethereum one, so a
 wrong-network send between BEP20 and ERC20 is still visible and recoverable in the
 wallet. TRC20 is a different chain entirely: USDT sent there by mistake is gone.
 
+### Demo the deposit flow without crypto
+
+In `/admin`, a pending order has a **Simulate** button. It marks the order as
+`detected` with a fake txid, exactly as the chain detector would, so you can walk
+the client from "customer pays" to "account provisioned" in a minute. Confirm then
+provisions the account. Admin only; traders get a 403.
+
 ### Sending help on the deposit page
 
 The order page carries a four-step guide plus links to verified tutorials (Trust

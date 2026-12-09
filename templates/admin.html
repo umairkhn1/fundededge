@@ -105,6 +105,9 @@
           <td class="actions">
             {% if o.status in ('pending', 'detected') %}
             <form method="post" action="{{ url_for('admin_order', order_id=o.id, action='confirm') }}"><button class="btn tiny">Confirm</button></form>
+            {% if o.status == 'pending' %}
+            <form method="post" action="{{ url_for('admin_order', order_id=o.id, action='simulate') }}"><button class="btn tiny ghost" title="Mark as paid without a real deposit, for demos">Simulate</button></form>
+            {% endif %}
             <form method="post" action="{{ url_for('admin_order', order_id=o.id, action='cancel') }}"><button class="btn tiny ghost">Cancel</button></form>
             {% endif %}
           </td>

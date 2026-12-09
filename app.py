@@ -582,6 +582,16 @@ def create_app(db_uri: str | None = None) -> Flask:
             provision_account(order)
         elif action == "cancel":
             order.status = "cancelled"
+        elif action == "simulate":
+            # Demo path: no chain, no funds. Same state the detector produces,
+            # so the detect -> confirm -> provision pipeline can be walked
+            # through with the client in a minute.
+            order.status = "detected"
+            order.detected_tx = "SIMULATED-" + uuid.uuid4().hex[:12].upper()
+            order.detected_amount = order.amount_usd
+            order.detected_at = datetime.now(timezone.utc)
+            flash(f"Simulated a ${order.amount_usd:,.2f} deposit for {order.reference}. "
+                  f"Now click Confirm to provision the account.", "ok")
         db.session.commit()
         return redirect(url_for("admin"))
 
